@@ -1,0 +1,8 @@
+# Todos los archivos de texto se guardan con saltos de línea LF en el repositorio.
+# Evita conflictos falsos entre Windows (CRLF) y Linux/Mac (LF).
+* text=auto eol=lf
+
+*.webp binary
+*.png binary
+*.jpg binary
+*.sqlite3 binary
