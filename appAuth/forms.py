@@ -7,6 +7,11 @@ from django.contrib.auth.forms import AuthenticationForm
 from appAuth import models, validators
 from appHelpers.form_helpers import SubmitButton
 
+MENSAJE_LEY_DATOS = """
+Acepto el tratamiento de mis datos personales y de salud
+(recetas) por parte de Óptica Amaru, segun la Ley 21.719.
+"""
+
 class FormRegistroCliente(SubmitButton, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -30,9 +35,9 @@ class FormRegistroCliente(SubmitButton, forms.ModelForm):
         validators=[validators.telefono_valido],
         required=True
     )
-    avisos_whatsapp = forms.BooleanField()
-    avisos_correo = forms.BooleanField()
-    consentimiento_uso_datos = forms.BooleanField(required=True)
+    avisos_whatsapp = forms.BooleanField(required=False)
+    avisos_correo = forms.BooleanField(required=False)
+    consentimiento_uso_datos = forms.BooleanField(required=True, label=MENSAJE_LEY_DATOS)
 
     # Passwords
     password1 = forms.CharField(strip=False)
@@ -43,6 +48,8 @@ class FormRegistroCliente(SubmitButton, forms.ModelForm):
         fields = ['first_name', 'last_name', 'email', 'rut']
         widgets = {
             'email': forms.widgets.EmailInput,
+            'password1': forms.widgets.PasswordInput,
+            'password2': forms.widgets.PasswordInput,
         }
 
     def clean(self) -> dict[str, Any]:
@@ -58,6 +65,12 @@ class FormRegistroCliente(SubmitButton, forms.ModelForm):
 
         if p1 != p2:
             raise ValidationError('Las contraseñas no coinciden')
+
+        if not cleaned.get('first_name'):
+            raise ValidationError('Debes ingresar tu nombre')
+
+        if not cleaned.get('last_name'):
+            raise ValidationError('Debes ingresar tu apellido')
 
         return cleaned
 
