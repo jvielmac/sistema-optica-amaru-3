@@ -1,0 +1,58 @@
+.catalogo-encabezado {
+  background: linear-gradient(120deg, #ffe9d9 0%, #fff 70%);
+  border: 1px solid #ffe4d2;
+  border-radius: 1rem;
+}
+
+.catalogo-tarjeta {
+  border: 1px solid #e9ecef;
+  border-radius: 1rem;
+  overflow: hidden;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.catalogo-tarjeta:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 1rem 2rem rgba(33, 37, 41, .1) !important;
+}
+
+.catalogo-imagen {
+  height: 245px;
+  background: #f8f9fa;
+}
+
+.catalogo-imagen img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 1rem;
+}
+
+.catalogo-sin-imagen {
+  height: 100%;
+  color: #adb5bd;
+}
+
+.catalogo-muestra-color {
+  display: inline-block;
+  width: .75rem;
+  height: .75rem;
+  border: 1px solid rgba(0, 0, 0, .15);
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.catalogo-estado-icono {
+  width: 4rem;
+  height: 4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalogo-tarjeta {
+    transition: none;
+  }
+
+  .catalogo-tarjeta:hover {
+    transform: none;
+  }
+}

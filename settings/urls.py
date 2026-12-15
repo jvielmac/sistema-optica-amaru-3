@@ -17,6 +17,17 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
+from appAuth import views
+from appGestion import views as gviews
+
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('gestion/admin/', admin.site.urls),
+    path('', views.redirect_root, name='root'),
+    path('clientes/', views.LoginCliente.as_view(), name='login_clientes'),
+    path('clientes/registro/', views.RegistroCliente.as_view(), name='registro_clientes'),
+    path('gestion/', views.LoginGestion.as_view(), name='login_gestion'),
+    path('logout/', views.Logout.as_view(), name='logout'),
+
+    path('clientes/home/', gviews.HomeCliente.as_view()),
+    path('gestion/home/', gviews.HomeGestion.as_view()),
 ]

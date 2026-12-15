@@ -11,7 +11,6 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
-import sys
 from pathlib import Path
 import dj_database_url
 import mimetypes
@@ -20,6 +19,8 @@ mimetypes.add_type("text/css", ".css", True)
 mimetypes.add_type("application/javascript", ".js", True)
 mimetypes.add_type("image/webp", ".webp", True)
 
+
+AUTH_USER_MODEL = "appAuth.Usuario"
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -49,9 +50,10 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'crispy_forms',
     'crispy_bootstrap5',
+    'appAuth',
+    'appDatos',
     'appGestion',
     'appUsuarios',
-    'appDatos',
 ]
 
 MIDDLEWARE = [
@@ -185,12 +187,8 @@ CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 
 
-# Autenticación y sesiones
+# sesiones
 # https://docs.djangoproject.com/en/6.1/topics/auth/
-
-LOGIN_URL = 'usuarios:login'
-LOGIN_REDIRECT_URL = 'usuarios:home'
-LOGOUT_REDIRECT_URL = 'usuarios:login'
 
 SESSION_COOKIE_AGE = 60 * 60 * 2          # la sesión expira a las 2 horas
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True    # y al cerrar el navegador

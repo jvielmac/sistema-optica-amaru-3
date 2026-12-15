@@ -1,0 +1,19 @@
+{% extends "appAuth/login-base.html" %}
+
+{% block titulo %}Clientes | Óptica Amaru{% endblock %}
+
+{% block registro %}
+<!-- <div class="text-center">
+  <p class="small text-muted mb-0">¿No tienes una cuenta? <a href="{% url 'registro_clientes' %}"
+      class="fw-semibold">Regístrate
+      aquí</a></p>
+</div> -->
+
+<div class="divider">o</div>
+
+<div class="text-center small">
+  <span>
+    ¿No tienes una cuenta? Registrate <a href="{% url 'registro_clientes' %}" class="fw-semibold">Aquí</a>.
+  </span>
+</div>
+{% endblock %}

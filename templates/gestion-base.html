@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load static %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'css/home-base.css' %}">
+{% endblock %}
+
+{% block body%}
+
+<body class="bg-body-light">
+  {% with personal=request.user.usuarioGestion url_actual=request.resolver_match.url_name %}
+  <!-- TOP NAVBAR -->
+  <nav class="navbar navbar-expand navbar-light navbar-top fixed-top px-4">
+    <div class="container-fluid ps-0">
+      <!-- Brand & Sidebar Toggle -->
+      <div class="d-flex align-items-center">
+        <button class="btn btn-link text-dark p-0 me-3 d-lg-none" id="sidebarToggle" aria-label="Abrir menú"
+          aria-controls="sidebar" aria-expanded="false">
+          <i class="fa-solid fa-bars fa-lg"></i>
+        </button>
+        <a class="navbar-brand d-flex align-items-center fw-bold fs-4 m-0" href="{% url 'gestion:convenios' %}">
+          <span>Óptica<span class="text-primary-custom">Amaru</span></span>
+        </a>
+      </div>
+
+      <!-- Right Nav Icons & User Menu -->
+      <ul class="navbar-nav align-items-center ms-auto">
+        <!-- User Profile Dropdown -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle d-flex align-items-center p-0" href="#" role="button"
+            data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="https://placehold.co/150x150/fe6000/ffffff?text={{ personal.nombre|first|default:'P'|urlencode }}" alt=""
+              class="rounded-circle border border-2 border-primary-custom me-2" width="40" height="40">
+            <div class="d-none d-sm-block text-start me-1">
+              <span class="d-block fw-semibold text-dark small lh-1">{{ personal.nombre }} {{ personal.apellido }}</span>
+              <span class="text-muted" style="font-size: 11px;">{{ personal.get_rol_display }}</span>
+            </div>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2 mt-2">
+            <li>
+              <!-- Cerrar sesión se hace con POST + CSRF (Django no acepta GET para logout) -->
+              <form method="post" action="{% url 'gestion:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="dropdown-item py-2 text-danger"><i class="fa-solid fa-right-from-bracket me-2"></i>
+                  Cerrar Sesión</button>
+              </form>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar" class="d-flex flex-column py-3">
+    <div class="px-3 mb-3">
+      <span class="text-uppercase text-muted fw-bold" style="font-size: 11px; letter-spacing: 0.5px;">Menú
+        Principal</span>
+    </div>
+    <ul class="nav flex-column mb-auto">
+      <li class="nav-item">
+        <a href="{% url 'gestion:convenios' %}" class="nav-link {% if 'convenios' in url_actual %}active{% endif %}">
+          <i class="fa-solid fa-handshake"></i>
+          Convenios
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{% url 'gestion:catalogo' %}" class="nav-link {% if 'catalogo' in url_actual %}active{% endif %}">
+          <i class="fa-solid fa-glasses"></i>
+          Catálogo
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{% url 'gestion:tratamientos_cristal' %}" class="nav-link {% if 'tratamientos-cristal' in url_actual %}active{% endif %}">
+          <i class="fa-solid fa-square-plus"></i>
+          Tratamientos Cristal
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{% url 'gestion:cotizaciones' %}" class="nav-link {% if 'tratamientos-cristal' in url_actual %}active{% endif %}">
+          <i class="fa-solid fa-square-plus"></i>
+          Cotizaciones
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{% url 'gestion:ordenes_trabajo' %}" class="nav-link {% if 'ordenes_trabajo' in url_actual %}active{% endif %}">
+          <i class="fa-solid fa-clipboard-list"></i>
+          Ordenes de Trabajo
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{% url 'gestion:ordenes_postventa' %}" class="nav-link d-flex {% if 'ordenes_postventa' in url_actual %}active{% endif %}">
+            <i class="fa-solid fa-clipboard-check mt-1"></i>
+            <span>Ordenes de Postventa</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{% url 'gestion:clientes' %}" class="nav-link {% if 'clientes' in url_actual %}active{% endif %}">
+          <i class="fa-solid fa-user-group"></i>
+          Clientes
+        </a>
+      </li>
+      {% if personal.es_admin %}
+      <li class="nav-item">
+        <a href="{% url 'gestion:personal_gestion' %}" class="nav-link {% if 'personal_gestion' in url_actual %}active{% endif %}">
+          <i class="fa-solid fa-user-gear"></i>
+          Personal de Gestión
+        </a>
+      </li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <!-- MAIN CONTENT AREA -->
+  <main id="content-wrapper">
+  {% for message in messages %}
+  <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  </div>
+  {% endfor %}
+  {% block mainContent %}
+  <span>Aquí va el contenido principal</span>
+  {% endblock %}
+  </main>
+
+
+  {% endwith %}
+
+  <script src="{% static 'js/gestion/menu.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+
+{% endblock %}

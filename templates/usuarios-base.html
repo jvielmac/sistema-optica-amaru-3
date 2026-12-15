@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block css %}
+<link rel="stylesheet" href="{% static 'css/home-base.css' %}">
+<link rel="stylesheet" href="{% static 'css/usuarios.css' %}">
+{% endblock %}
+
+{% block body%}
+
+<body class="bg-body-light">
+  <a href="#content-wrapper" class="visually-hidden-focusable saltar-contenido">Saltar al contenido</a>
+
+  <!-- TOP NAVBAR -->
+  <nav class="navbar navbar-expand navbar-light navbar-top fixed-top px-3 px-md-4">
+    <div class="container-fluid ps-0">
+      <!-- Brand & Sidebar Toggle -->
+      <div class="d-flex align-items-center">
+        <button class="btn btn-link text-dark p-0 me-3 d-lg-none" id="sidebarToggle" aria-label="Abrir menú"
+          aria-controls="sidebar" aria-expanded="false">
+          <i class="fa-solid fa-bars fa-lg"></i>
+        </button>
+        <a class="navbar-brand d-flex align-items-center fw-bold fs-4 m-0" href="{% url 'usuarios:home' %}">
+          <span>Óptica<span class="text-primary-custom">Amaru</span></span>
+        </a>
+      </div>
+
+      <!-- Right Nav Icons & User Menu -->
+      <ul class="navbar-nav align-items-center ms-auto">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle d-flex align-items-center p-0" href="#" role="button"
+            data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de usuario">
+            <span class="avatar-iniciales me-2" aria-hidden="true">{{ usuario.nombre|default:"C"|first }}{{ usuario.apellido|default:"M"|first }}</span>
+            <span class="d-none d-sm-block text-start">
+              <span class="d-block fw-semibold text-dark small lh-1">{{ usuario.nombre|default:"Carlos" }} {{ usuario.apellido|default:"Mendoza" }}</span>
+            </span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2 mt-2">
+            <li><a class="dropdown-item py-2" href="{% url 'usuarios:perfil' %}"><i class="fa-solid fa-user me-2 text-muted"></i> Mi Perfil</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <!-- Cerrar sesión se hace con POST + CSRF (Django no acepta GET para logout) -->
+              <form method="post" action="{% url 'usuarios:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="dropdown-item py-2 text-danger"><i class="fa-solid fa-right-from-bracket me-2"></i> Cerrar Sesión</button>
+              </form>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  {% with url_actual=request.resolver_match.url_name %}
+  <nav id="sidebar" class="d-flex flex-column py-3" aria-label="Menú principal">
+    <div class="px-3 mb-3">
+      <span class="text-uppercase text-muted fw-bold" style="font-size: 11px; letter-spacing: 0.5px;">Menú Principal</span>
+    </div>
+    <ul class="nav flex-column mb-auto">
+      <li class="nav-item">
+        <a id="to-home" href="{% url 'usuarios:home' %}" class="nav-link {% if sidebar_activo == 'to-home' %}active{% endif %}">
+          <i class="fa-solid fa-home"></i> Home
+        </a>
+      </li>
+      <li class="nav-item">
+        <a id="to-catalogo" href="{% url 'usuarios:catalogo' %}" class="nav-link {% if sidebar_activo == 'to-catalogo' %}active{% endif %}">
+          <i class="fa-solid fa-glasses"></i> Catalogo
+        </a>
+      </li>
+      <li class="nav-item">
+        <a id="to-solicitud-postventa" href="{% url 'usuarios:solicitud_postventa' %}" class="nav-link d-flex {% if sidebar_activo == 'to-solicitud-postventa' %}active{% endif %}">
+          <i class="fa-solid fa-toolbox"></i>
+          <span>Servicio de postventa</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a id="to-perfil" href="{% url 'usuarios:perfil' %}" class="nav-link {% if sidebar_activo == 'to-perfil' %}active{% endif %}">
+          <i class="fa-solid fa-user"></i> Mi perfil
+        </a>
+      </li>
+    </ul>
+
+    <div id="" class="sidebar-ayuda mx-3 mt-4">
+      <p class="fw-semibold mb-1"><i class="fa-regular fa-clock me-1"></i> Horario de atención</p>
+      <p class="mb-0">Lunes a viernes<br>09:00 a 18:00</p>
+    </div>
+  </nav>
+  {% endwith %}
+  <div class="sidebar-fondo" id="sidebarFondo"></div>
+
+  <!-- MAIN CONTENT AREA -->
+  <main id="content-wrapper" tabindex="-1">
+    {% if messages %}
+    <div class="mensajes">
+      {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show d-flex align-items-start" role="alert">
+        <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-info{% endif %} me-2 mt-1"></i>
+        <div>{{ message }}</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block mainContent %}
+    <span>Aquí va el contenido principal</span>
+    {% endblock %}
+  </main>
+
+  <script src="{% static 'js/usuarios/menu.js' %}" defer></script>
+  <script src="{% static 'js/ver-clave.js' %}" defer></script>
+  <script src="{% static 'js/usuarios/formularios.js' %}" defer></script>
+
+  {% block scripts %}
+  {% endblock %}
+</body>
+
+{% endblock %}
