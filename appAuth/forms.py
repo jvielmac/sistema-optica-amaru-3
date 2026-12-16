@@ -40,16 +40,14 @@ class FormRegistroCliente(SubmitButton, forms.ModelForm):
     consentimiento_uso_datos = forms.BooleanField(required=True, label=MENSAJE_LEY_DATOS)
 
     # Passwords
-    password1 = forms.CharField(strip=False)
-    password2 = forms.CharField(strip=False)
+    password1 = forms.CharField(strip=False, widget=forms.widgets.PasswordInput)
+    password2 = forms.CharField(strip=False, widget=forms.widgets.PasswordInput)
 
     class Meta:
         model = models.Usuario
         fields = ['first_name', 'last_name', 'email', 'rut']
         widgets = {
             'email': forms.widgets.EmailInput,
-            'password1': forms.widgets.PasswordInput,
-            'password2': forms.widgets.PasswordInput,
         }
 
     def clean(self) -> dict[str, Any]:
