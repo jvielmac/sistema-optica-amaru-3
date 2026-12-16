@@ -3,30 +3,38 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.contrib.auth.forms import AuthenticationForm
+from crispy_forms.layout import Layout
+from crispy_forms.helper import FormHelper
 
 from appAuth import models, validators
-from appHelpers.form_helpers import SubmitButton
+from appHelpers.form.layout import BtnSubmit
+
 
 MENSAJE_LEY_DATOS = """
 Acepto el tratamiento de mis datos personales y de salud
 (recetas) por parte de Óptica Amaru, segun la Ley 21.719.
 """
 
-class FormRegistroCliente(SubmitButton, forms.ModelForm):
+class FormRegistroCliente(forms.ModelForm):
+    FORM_LAYOUT = Layout(
+        'first_name',
+        'last_name',
+        'email',
+        'rut',
+        'telefono',
+        'avisos_whatsapp',
+        'avisos_correo',
+        'consentimiento_uso_datos',
+        'password1',
+        'password2',
+        BtnSubmit(value="Crear Cuenta")
+    )
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.helper = self._agregar_boton("Crear Cuenta", [
-            'first_name',
-            'last_name',
-            'email',
-            'rut',
-            'telefono',
-            'avisos_whatsapp',
-            'avisos_correo',
-            'consentimiento_uso_datos',
-            'password1',
-            'password2',
-        ])
+        self.helper = FormHelper()
+        self.helper.form_method = 'post'
+        self.helper.layout = self.FORM_LAYOUT
 
     # Campos del perfil de cliente
     telefono = forms.CharField(
@@ -95,10 +103,15 @@ class FormRegistroCliente(SubmitButton, forms.ModelForm):
 
         return self
 
-class FormLogin(SubmitButton, AuthenticationForm):
+class FormLogin(AuthenticationForm):
+    FORM_LAYOUT = Layout(
+        'username',
+        'password',
+        BtnSubmit(value='Ingresar')
+    )
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.helper = self._agregar_boton("Ingresar", [
-            'username',
-            'password',
-        ])
+        self.helper = FormHelper()
+        self.helper.form_method = 'post'
+        self.helper.layout = self.FORM_LAYOUT
