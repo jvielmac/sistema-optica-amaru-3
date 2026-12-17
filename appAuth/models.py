@@ -22,7 +22,6 @@ class Usuario(AbstractUser):
     first_name = (Todos los nombres del usuario)
     last_name = (Ambos apellidos del usuario)
     email = (igual)
-    is_active = (igual)
     is_staff = True para administradores y admins_sistema, False para los demás
     is_active = True
     """
