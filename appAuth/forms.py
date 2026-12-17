@@ -103,6 +103,75 @@ class FormRegistroCliente(forms.ModelForm):
 
         return self
 
+class FormRegistroGestion(forms.ModelForm):
+    FORM_LAYOUT = Layout(
+        'rol'
+        'first_name',
+        'last_name',
+        'email',
+        'rut',
+        'password1',
+        'password2',
+        BtnSubmit(value="Crear Cuenta")
+    )
+
+    # Estos roles tienen acceso al sitio admin mediante is_staff=True
+    ROLES_STAFF = [
+        models.Usuario.Rol.ADMINISTRADOR,
+        models.Usuario.Rol.ADMIN_SISTEMA,
+    ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_method = 'post'
+        self.helper.layout = self.FORM_LAYOUT
+
+    # Passwords
+    password1 = forms.CharField(strip=False, widget=forms.widgets.PasswordInput)
+    password2 = forms.CharField(strip=False, widget=forms.widgets.PasswordInput)
+
+    class Meta:
+        model = models.Usuario
+        fields = ['first_name', 'last_name', 'email', 'rut', 'rol']
+        widgets = {
+            'email': forms.widgets.EmailInput,
+        }
+
+    def clean(self) -> dict[str, Any]:
+        cleaned = super().clean()
+
+        p1 = cleaned.get('password1')
+        p2 = cleaned.get('password2')
+
+        if p1 is None or p2 is None:
+            raise ValidationError('Debes ingresar una contraseña')
+
+        if p1 != p2:
+            raise ValidationError('Las contraseñas no coinciden')
+
+        if not cleaned.get('first_name'):
+            raise ValidationError('Debes ingresar tu nombre')
+
+        if not cleaned.get('last_name'):
+            raise ValidationError('Debes ingresar tu apellido')
+
+        return cleaned
+
+    @transaction.atomic
+    def save(self, commit: bool = True) -> Any:
+        usuario : models.Usuario = super().save(commit=False)
+
+        usuario.username = usuario.email
+        usuario.is_staff = usuario.rol in self.ROLES_STAFF
+        usuario.set_password(self.cleaned_data['password1'])
+
+        if commit:
+            usuario.save()
+            self.save_m2m()
+
+        return self
+
 class FormLogin(AuthenticationForm):
     FORM_LAYOUT = Layout(
         'username',
