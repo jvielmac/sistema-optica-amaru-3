@@ -10,14 +10,15 @@
 
 {% block mainContent %}
 <section class="catalogo-encabezado p-4 p-md-5 mb-4">
-  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-    <div>
-      <h1 class="h2 fw-bold mb-2">Encuentra tus próximos lentes</h1>
-      <p class="text-muted mb-0">Explora nuestros armazones y descubre sus detalles, colores y características.</p>
+  <!-- <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"> -->
+  <div class="d-flex justify-content-between align-items-center flex-wrap flex-md-nowrap">
+    <div class="align-self-stretch col-12 col-md-8">
+      <h1 class="display-6 fw-bold mb-2">Encuentra tus próximos lentes</h1>
+      <span class="d-block fs-4 fw-bold text-dark">{{ page_obj.paginator.count }} armazones disponibles</span>
+      <span class="text-muted fs-5">Mostrando {{ page_obj.start_index }} - {{ page_obj.end_index}}</span>
     </div>
-    <div class="text-md-end">
-      <span class="d-block fs-3 fw-bold text-dark">{{ page_obj.paginator.count }} armazones</span>
-      <span class="text-muted">Mostrando {{ page_obj.start_index }} - {{ page_obj.end_index}}</span>
+    <div class="d-flex flex-column justify-content-center align-self-stretch mt-3 mt-md-0">
+      <p class="text-muted mb-0 fs-5">Explora nuestros armazones y descubre sus detalles, colores y características.</p>
     </div>
   </div>
 </section>
