@@ -1,0 +1,39 @@
+{% extends 'usuarios-base.html' %}
+{% load static crispy_forms_tags cloudinary %}
+{% cloudinary_includes %}
+{% cloudinary_js_config %}
+
+{% block titulo %}Solicitud de fabricación{% endblock %}
+
+{% block mainContent %}
+<div class="encabezado-pagina">
+  <div>
+    <nav class="migas" aria-label="Ruta de navegación">
+      <a href="{% url 'usuarios:catalogo' armazon.pk %}"><i class="fa-solid fa-arrow-left me-1"></i>Volver al
+        armazón</a>
+    </nav>
+    <h1>Solicitar lentes</h1>
+    <p>La óptica revisará tu solicitud y te enviará una cotización. Todavía no pagas nada.</p>
+  </div>
+</div>
+
+<section class="card card-form p-4 mb-4">
+  <div class="d-flex align-items-center">
+    {% with primera_imagen=armazon.imagenes.first %}
+    {% if primera_imagen and cloudinary_activo %}
+    <img src="{{ primera_imagen.archivo.url }}" alt="" class="me-3 rounded"
+      style="width: 120px; height: 90px; object-fit: cover;">
+    {% endif %}
+    {% endwith %}
+    <div class="d-flex flex-column">
+      <span class="fs-5 fw-bold">{{ armazon.modelo }}</span>
+      <span class="text-muted">{{ armazon.marca }}</span>
+      <span>${{ armazon.precio }}</span>
+      {{ fields | safe }}
+    </div>
+  </div>
+</section>
+
+{% crispy form %}
+
+{% endblock %}
