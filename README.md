@@ -53,32 +53,22 @@ Este comando importará los datos iniciales y usuarios de ejemplo:
 python manage.py loaddata datos_iniciales.json
 ```
 
-O alternativamente puedes ejecutar `poblar.sql` en la base de datos.
+O alternativamente puedes ejecutar `poblar_datos.sql` en la base de datos para poblar solo los datos iniciales.
 
 
 ## Credenciales de ejemplo
 
-## Usuario
+| Nombre de usuario | Contraseña | Rol |
+| --- | --- | --- |
+| lucia@cliente.com | ClienteUser123 | Cliente |
+| lucas@cliente.com | ClienteUser123 | Cliente |
+| elena@cliente.com | ClienteUser123 | Cliente |
+| tomas@cliente.com | ClienteUser123 | Cliente |
+| paula@cliente.com | ClienteUser123 | Cliente |
+| ventas1@gestion.com | GestionUser123 | Ventas |
+| ventas2@gestion.com | GestionUser123 | Ventas |
+| tecnologo@gestion.com | GestionUser123 | Tecnólogo Médico |
+| administrador@gestion.com | GestionUser123 | Administrador |
+| admin_sistema@gestion.com | GestionUser123 | Administrador de Sistema |
 
-| ID | Nombre | RUT (`username`) | Email | Teléfono |
-| --- | --- | --- | --- | --- |
-| 1 | Camila Rojas | `13.111.111-8` | `camila@user.com` | `+56 9 8123 4567` |
-| 2 | Rodrigo Morales | `13.245.678-K` | `rodrigo@user.com` | `+56 9 7234 5678` |
-| 3 | Patricia Muñoz | `13.456.789-9` | `patricia@user.com` | `+56 9 6345 6789` |
-| 4 | Felipe Araya | `13.876.543-1` | `felipe@user.com` | `+56 9 5456 7890` |
-
-Contraseña para todas las cuentas: `UserCliente123`
-
-## Gestión
-
-| ID | Nombre | `username` | RUT | Rol | Email |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Daniela Fuentes | `ventas` | `12.345.678-5` | `ventas` | `ventas@gestion.com` |
-| 2 | Sebastián Paredes | `tecnologo` | `12.111.111-K` | `tecnologo` | `tecnologo@gestion.com` |
-| 3 | Andrea Valdés | `administrador` | `12.222.222-5` | `administrador` | `administrador@gestion.com` |
-| 4 | Matías Carrasco | `admin_sistema` | `12.555.555-1` | `admin_sistema` | `admin_sistema@gestion.com` |
-
-Contraseña para todas las cuentas: `UserGestion123`
-
-Puedes crear usuarios de gestión usando el comando `crear_user_gestion`. Ingresa `python manage.py crear_user_gestion --help`
-para información sobre como usarlo.
+Puedes usar el comando `crear_usuario` para crear usuarios desde la línea de comandos. Ejecuta `python manage.py crear_usuario` para más información sobre como usarlo.

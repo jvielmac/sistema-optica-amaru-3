@@ -1,0 +1,164 @@
+{% extends 'usuarios-base.html' %}
+{% load static %}
+
+{% block titulo %}{{ object.marca }} {{ object.modelo }} | Óptica Amaru{% endblock %}
+
+{% block css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/usuarios-catalogo-detalle.css' %}">
+{% endblock %}
+
+{% block mainContent %}
+<div class="mb-3">
+  <a href="{% url 'usuarios:catalogo-lista' %}"class="detalle-volver">
+    <i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Volver al catálogo
+  </a>
+</div>
+
+<section class="detalle-producto-card card border-0 shadow-sm rounded-4 overflow-hidden">
+  <div class="row g-0">
+    <div class="col-lg-6">
+      <div id="detalle-carrusel-{{ object.pk }}" class="carousel slide detalle-galeria">
+        {% if object.imagenes.exists and cloudinary_activo %}
+        {% if object.imagenes.count > 1 %}
+        <div class="carousel-indicators">
+          {% for imagen in object.imagenes.all %}
+          <button type="button" data-bs-target="#detalle-carrusel-{{ object.pk }}"
+            data-bs-slide-to="{{ forloop.counter0 }}" class="{% if forloop.first %}active{% endif %}"
+            {% if forloop.first %}aria-current="true"{% endif %}
+            aria-label="Mostrar imagen {{ forloop.counter }} de {{ object.modelo }}"></button>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <div class="carousel-inner h-100">
+          {% for imagen in object.imagenes.all %}
+          <div class="carousel-item h-100 {% if forloop.first %}active{% endif %}">
+            <img src="{{ imagen.archivo.url }}"
+              alt="{{ object.marca }} {{ object.modelo }}{% if object.imagenes.count > 1 %}, imagen {{ forloop.counter }}{% endif %}">
+          </div>
+          {% endfor %}
+        </div>
+        {% if object.imagenes.count > 1 %}
+        <button class="carousel-control-prev" type="button" data-bs-target="#detalle-carrusel-{{ object.pk }}"
+          data-bs-slide="prev" aria-label="Imagen anterior">
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#detalle-carrusel-{{ object.pk }}"
+          data-bs-slide="next" aria-label="Imagen siguiente">
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        </button>
+        {% endif %}
+        {% else %}
+        <div class="detalle-sin-imagen d-flex flex-column justify-content-center align-items-center h-100">
+          {% if not cloudinary_activo and object.imagenes.exists %}
+          <i class="fa-solid fa-cloud-arrow-down fs-1 mb-3" aria-hidden="true"></i>
+          <span>Imágenes no disponibles</span>
+          {% else %}
+          <i class="fa-regular fa-image fs-1 mb-3" aria-hidden="true"></i>
+          <span>Este armazón aún no tiene imágenes</span>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="detalle-informacion p-4 p-xl-5">
+        <span class="fs-6 badge rounded-pill text-bg-light border text-secondary mb-3">
+          {% if object.tipo_armazon == "De seguridad" %}
+          <i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i>Armazón de seguridad
+          {% elif object.tipo_armazon == "De sol" %}
+          <i class="fa-solid fa-sun me-1" aria-hidden="true"></i>Armazón de sol
+          {% else %}
+          <i class="fa-solid fa-glasses me-1" aria-hidden="true"></i>Armazón óptico
+          {% endif %}
+        </span>
+        <p class="h5 text-muted fw-semibold mb-1">{{ object.marca }}</p>
+        <h1 class="h2 fw-bold text-dark mb-4">{{ object.modelo }}</h1>
+
+        <div class="detalle-precio p-3 p-md-4 mb-4">
+          <span class="small text-muted d-block">Precio del armazón</span>
+          <span class="display-6 fw-bold text-dark">${{ object.precio }}</span>
+        </div>
+
+        <div class="mb-4">
+          <h2 class="h5 fw-bold text-dark mb-2">Colores disponibles</h2>
+          {% if object.colores %}
+          <div class="d-flex flex-wrap gap-2">
+            {% for color in object.colores %}
+            <span class="badge rounded-pill text-bg-light border text-secondary fw-normal detalle-etiqueta">
+              <span class="detalle-muestra-color me-1" style="background-color: {{ color.valor_extra }}" aria-hidden="true"></span>
+              {{ color.valor }}
+            </span>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="small text-muted mb-0">No hay colores especificados.</p>
+          {% endif %}
+        </div>
+
+        <a href="" class="btn btn-naranja w-100">
+          <i class="fa-solid fa-glasses me-2" aria-hidden="true"></i>Solicitar este armazón
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-5">
+    <section class="detalle-seccion card border-0 shadow-sm rounded-4 h-100 p-4">
+      <h2 class="h5 fw-bold text-dark mb-3">
+        <i class="fa-solid fa-circle-info me-2 text-warning" aria-hidden="true"></i>Información del armazón
+      </h2>
+      <dl class="mb-0">
+        <div class="detalle-fila d-flex justify-content-between gap-3 py-2">
+          <dt class="text-muted fw-normal">Material</dt>
+          <dd class="text-dark fw-semibold text-end mb-0">{{ object.material|default:"No especificado" }}</dd>
+        </div>
+        <div class="detalle-fila d-flex justify-content-between gap-3 py-2">
+          <dt class="text-muted fw-normal">Tipo</dt>
+          <dd class="text-dark fw-semibold text-end mb-0">{{ object.get_tipo_armazon_display }}</dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+
+  <div class="col-lg-7">
+    <section class="detalle-seccion card border-0 shadow-sm rounded-4 h-100 p-4">
+      <h2 class="h5 fw-bold text-dark mb-3">
+        <i class="fa-solid fa-star me-2 text-warning" aria-hidden="true"></i>Características y certificaciones
+      </h2>
+      <div class="row g-4">
+        <div class="col-md-6">
+          <h3 class="h6 fw-semibold text-dark">Características</h3>
+          {% if object.caracteristicas %}
+          <ul class="detalle-lista mb-0">
+            {% for caracteristica in object.caracteristicas %}
+            <li>{{ caracteristica.valor }}</li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="small text-muted mb-0">No hay características especificadas.</p>
+          {% endif %}
+        </div>
+        <div class="col-md-6">
+          <h3 class="h6 fw-semibold text-dark">Certificaciones</h3>
+          {% if object.certificaciones %}
+          <div class="d-flex flex-wrap gap-2">
+            {% for certificacion in object.certificaciones %}
+            <span class="badge rounded-pill text-bg-light border text-secondary fw-normal detalle-etiqueta">
+              <i class="fa-solid fa-certificate me-1 text-warning" aria-hidden="true"></i>
+              {{ certificacion.valor }}
+            </span>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="small text-muted mb-0">No hay certificaciones registradas.</p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -141,6 +141,18 @@ class CatalogoArmazones(models.Model):
     def __repr__(self):
         return f"{self._meta.label}({self.__str__()})"
 
+    @property
+    def colores(self):
+        return self.atributos.filter(tipo=AtributoArmazon.Tipo.COLOR)
+
+    @property
+    def caracteristicas(self):
+        return self.atributos.filter(tipo=AtributoArmazon.Tipo.CARACTERISTICA)
+
+    @property
+    def certificaciones(self):
+        return self.atributos.filter(tipo=AtributoArmazon.Tipo.CERTIFICACION)
+
 
 class TratamientoCristal(models.Model):
     nombre_tratamiento = models.CharField(max_length=80)
