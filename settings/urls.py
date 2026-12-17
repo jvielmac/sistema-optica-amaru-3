@@ -15,10 +15,9 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 
 from appAuth import views
-from appGestion import views as gviews
 
 urlpatterns = [
     path('gestion/admin/', admin.site.urls),
@@ -28,6 +27,6 @@ urlpatterns = [
     path('gestion/', views.LoginGestion.as_view(), name='login_gestion'),
     path('logout/', views.Logout.as_view(), name='logout'),
 
-    path('clientes/home/', gviews.HomeCliente.as_view()),
-    path('gestion/home/', gviews.HomeGestion.as_view()),
+    path('clientes/', include('appUsuarios.urls')),
+    # path('gestion/', include('appGestion')),
 ]

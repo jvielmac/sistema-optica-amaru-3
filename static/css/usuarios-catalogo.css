@@ -1,3 +1,5 @@
+@import 'base.css';
+
 .catalogo-encabezado {
   background: linear-gradient(120deg, #ffe9d9 0%, #fff 70%);
   border: 1px solid #ffe4d2;
@@ -45,6 +47,18 @@
 .catalogo-estado-icono {
   width: 4rem;
   height: 4rem;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  font-size: 1.5rem;
+}
+
+.pagination a {
+  text-decoration: none;
+  color: var(--);
 }
 
 @media (prefers-reduced-motion: reduce) {

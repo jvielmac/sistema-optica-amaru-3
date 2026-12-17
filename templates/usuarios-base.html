@@ -20,7 +20,7 @@
           aria-controls="sidebar" aria-expanded="false">
           <i class="fa-solid fa-bars fa-lg"></i>
         </button>
-        <a class="navbar-brand d-flex align-items-center fw-bold fs-4 m-0" href="{% url 'usuarios:home' %}">
+        <a class="navbar-brand d-flex align-items-center fw-bold fs-4 m-0" href="">
           <span>Óptica<span class="text-primary-custom">Amaru</span></span>
         </a>
       </div>
@@ -36,11 +36,11 @@
             </span>
           </a>
           <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2 mt-2">
-            <li><a class="dropdown-item py-2" href="{% url 'usuarios:perfil' %}"><i class="fa-solid fa-user me-2 text-muted"></i> Mi Perfil</a></li>
+            <li><a class="dropdown-item py-2" href=""><i class="fa-solid fa-user me-2 text-muted"></i> Mi Perfil</a></li>
             <li><hr class="dropdown-divider"></li>
             <li>
               <!-- Cerrar sesión se hace con POST + CSRF (Django no acepta GET para logout) -->
-              <form method="post" action="{% url 'usuarios:logout' %}">
+              <form method="post" action="{% url 'logout' %}">
                 {% csrf_token %}
                 <button type="submit" class="dropdown-item py-2 text-danger"><i class="fa-solid fa-right-from-bracket me-2"></i> Cerrar Sesión</button>
               </form>
@@ -59,23 +59,23 @@
     </div>
     <ul class="nav flex-column mb-auto">
       <li class="nav-item">
-        <a id="to-home" href="{% url 'usuarios:home' %}" class="nav-link {% if sidebar_activo == 'to-home' %}active{% endif %}">
+        <a id="to-home" href="" class="nav-link {% if sidebar_activo == 'to-home' %}active{% endif %}">
           <i class="fa-solid fa-home"></i> Home
         </a>
       </li>
       <li class="nav-item">
-        <a id="to-catalogo" href="{% url 'usuarios:catalogo' %}" class="nav-link {% if sidebar_activo == 'to-catalogo' %}active{% endif %}">
+        <a id="to-catalogo" href="" class="nav-link {% if sidebar_activo == 'to-catalogo' %}active{% endif %}">
           <i class="fa-solid fa-glasses"></i> Catalogo
         </a>
       </li>
       <li class="nav-item">
-        <a id="to-solicitud-postventa" href="{% url 'usuarios:solicitud_postventa' %}" class="nav-link d-flex {% if sidebar_activo == 'to-solicitud-postventa' %}active{% endif %}">
+        <a id="to-solicitud-postventa" href="" class="nav-link d-flex {% if sidebar_activo == 'to-solicitud-postventa' %}active{% endif %}">
           <i class="fa-solid fa-toolbox"></i>
           <span>Servicio de postventa</span>
         </a>
       </li>
       <li class="nav-item">
-        <a id="to-perfil" href="{% url 'usuarios:perfil' %}" class="nav-link {% if sidebar_activo == 'to-perfil' %}active{% endif %}">
+        <a id="to-perfil" href="" class="nav-link {% if sidebar_activo == 'to-perfil' %}active{% endif %}">
           <i class="fa-solid fa-user"></i> Mi perfil
         </a>
       </li>
