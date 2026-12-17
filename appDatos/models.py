@@ -1,3 +1,4 @@
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
 from cloudinary.models import CloudinaryField
 
@@ -9,6 +10,18 @@ from appDatos.validators import *
 ##### CLASES AUXILIARES #####
 
 class HistorialEstadoMixin:
+    @transaction.atomic
+    def save(self, *args, **kwargs):
+        es_nuevo = self._state.adding
+        super().save(*args, **kwargs)
+
+        if es_nuevo and getattr(self, "estado", None):
+            RegistroEstado.objects.create(
+                estado=self.estado,
+                modelo_objeto=self._meta.label_lower,
+                pk_objeto=self.pk,
+            )
+
     @transaction.atomic
     def cambiar_estado(self, nuevo_estado: str) -> None:
         if self.pk is None:
@@ -41,12 +54,11 @@ class HistorialEstadoMixin:
 
 class Convenio(models.Model):
     nombre_institucion = models.CharField(max_length=150)
-    dto_lente_completo = models.DecimalField(max_digits=3, decimal_places=0)
-    dto_armazones = models.DecimalField(max_digits=3, decimal_places=0)
-    dto_lente_sol = models.DecimalField(max_digits=3, decimal_places=0)
-    dto_lente_seguridad_neutro = models.DecimalField(max_digits=3, decimal_places=0)
-    dto_lente_seguridad_graduado = models.DecimalField(max_digits=3, decimal_places=0)
-
+    dto_lente_completo = models.PositiveSmallIntegerField(validators=[MaxValueValidator(100)])
+    dto_armazones = models.PositiveSmallIntegerField(validators=[MaxValueValidator(100)])
+    dto_lente_sol = models.PositiveSmallIntegerField(validators=[MaxValueValidator(100)])
+    dto_lente_seguridad_neutro = models.PositiveSmallIntegerField(validators=[MaxValueValidator(100)])
+    dto_lente_seguridad_graduado = models.PositiveSmallIntegerField(validators=[MaxValueValidator(100)])
 
     def __str__(self):
         return self.nombre_institucion
@@ -54,21 +66,22 @@ class Convenio(models.Model):
     def __repr__(self):
         return f"{self._meta.label}({self.__str__()})"
 
-# Certificaciones, Colores de armazon y Caracteristicas unidas en un solo modelo
+
+# Certificaciones, Colores de armazón y Características unidas en un solo modelo
 class AtributoArmazon(models.Model):
 
     class Meta:
         ordering = ['tipo', 'valor']
 
     class Tipo(models.TextChoices):
-        CARACTERISTICA = 'Caracteristica', 'Caracteristica'
+        CARACTERISTICA = 'Característica', 'Característica'
         COLOR = 'Color', 'Color'
-        CERTIFICACION = 'Certficación', 'Certificación'
+        CERTIFICACION = 'Certificación', 'Certificación'
 
-    tipo = models.CharField(choices=Tipo.choices)
+    tipo = models.CharField(max_length=30, choices=Tipo.choices)
     valor = models.CharField(max_length=150)
 
-    # Usado para indicar informacion adicional, por ejemplo códigos de color.
+    # Usado para indicar información adicional, por ejemplo códigos de color.
     valor_extra = models.CharField(max_length=40, null=True, blank=True, default=None)
 
     def __str__(self):
@@ -85,11 +98,10 @@ class Documento(models.Model):
         unique_filename=True,
         type='authenticated'
     )
-    fecha_documento = models.DateTimeField(auto_now=True)
-
+    fecha_documento = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return self.archivo.public_id
+        return self.archivo.public_id if self.archivo else ""
 
     def __repr__(self):
         return f"{self._meta.label}({self.__str__()})"
@@ -102,10 +114,8 @@ class ImagenCatalogo(models.Model):
         unique_filename=True,
     )
 
-
-
     def __str__(self):
-        return self.archivo.public_id
+        return self.archivo.public_id if self.archivo else ""
 
     def __repr__(self):
         return f"{self._meta.label}({self.__str__()})"
@@ -119,13 +129,11 @@ class CatalogoArmazones(models.Model):
 
     marca = models.CharField(max_length=80)
     modelo = models.CharField(max_length=80)
-    atributos = models.ManyToManyField(AtributoArmazon)
-    tipo_armazon = models.CharField(choices=TiposArmazon.choices)
+    atributos = models.ManyToManyField(AtributoArmazon, blank=True)
+    tipo_armazon = models.CharField(max_length=30, choices=TiposArmazon.choices)
     material = models.CharField(max_length=80)
     precio = models.IntegerField(validators=[numero_no_negativo])
-    imagenes = models.ManyToManyField(ImagenCatalogo)
-
-
+    imagenes = models.ManyToManyField(ImagenCatalogo, blank=True)
 
     def __str__(self):
         return self.modelo
@@ -138,8 +146,6 @@ class TratamientoCristal(models.Model):
     nombre_tratamiento = models.CharField(max_length=80)
     precio = models.IntegerField(validators=[numero_no_negativo])
 
-
-
     def __str__(self):
         return self.nombre_tratamiento
 
@@ -150,10 +156,13 @@ class TratamientoCristal(models.Model):
 class RegistroEstado(models.Model):
     class Meta:
         ordering = ['-fecha']
+        indexes = [
+            models.Index(fields=['modelo_objeto', 'pk_objeto']),
+        ]
 
-    estado = models.CharField()
+    estado = models.CharField(max_length=50)
     fecha = models.DateTimeField(auto_now_add=True)
-    modelo_objeto = models.CharField()
+    modelo_objeto = models.CharField(max_length=100)
     pk_objeto = models.BigIntegerField()
 
 
@@ -162,12 +171,10 @@ class Entrega(models.Model):
     rut_receptor = models.CharField(max_length=12, validators=[rut_valido])
     nombre_receptor = models.CharField(max_length=150)
     receptor_es_titular = models.BooleanField()
-    firma = models.OneToOneField(Documento, null=True, on_delete=models.SET_NULL)
+    firma = models.OneToOneField(Documento, null=True, blank=True, on_delete=models.SET_NULL)
     fecha_de_entrega = models.DateField(auto_now_add=True, null=True)
     prueba_vision = models.BooleanField(default=False)
     observaciones = models.CharField(max_length=500, blank=True, default='')
-
-
 
     def __repr__(self):
         return f"{self._meta.label}({self.pk})"
@@ -175,8 +182,7 @@ class Entrega(models.Model):
 
 class OrdenTrabajo(HistorialEstadoMixin, models.Model):
     class Estado(models.TextChoices):
-        # Solicitud recibida después de que el cliente completa el
-        # formulario.
+        # Solicitud recibida después de que el cliente completa el formulario.
         SOLICITUD_RECIBIDA = 'Solicitud recibida', 'Solicitud recibida'
 
         # Esperando la resolución de la cotización
@@ -200,11 +206,11 @@ class OrdenTrabajo(HistorialEstadoMixin, models.Model):
         SIN_RECETA = 'Sin Receta', 'Sin Receta'
 
     numero_orden = models.BigIntegerField(unique=True, blank=False)
-    receta = models.ForeignKey(Documento, null=True, on_delete=models.SET_NULL)
+    receta = models.ForeignKey(Documento, null=True, blank=True, on_delete=models.SET_NULL)
     receta_es_externa = models.BooleanField()
     proposito_lentes = models.CharField(max_length=80)
-    tipo_cristal = models.CharField(choices=TiposCristales)
-    estado = models.CharField(choices=Estado.choices)
+    tipo_cristal = models.CharField(max_length=30, choices=TiposCristales.choices)
+    estado = models.CharField(max_length=40, choices=Estado.choices)
     laboratorio = models.CharField(max_length=150, null=True, blank=True)
     observaciones = models.CharField(max_length=500, blank=True, default='')
     cliente = models.ForeignKey(
@@ -225,19 +231,18 @@ class OrdenTrabajo(HistorialEstadoMixin, models.Model):
 
 class SolicitudConvenio(HistorialEstadoMixin, models.Model):
     class Estado(models.TextChoices):
-        PENDIENTE = 'pendiente', 'En revisión'
-        APROBADO = 'aprobado', 'Aprobado'
-        RECHAZADO = 'rechazado', 'Rechazado'
+        PENDIENTE = 'Pendiente', 'En revisión'
+        APROBADO = 'Aprobado', 'Aprobado'
+        RECHAZADO = 'Rechazado', 'Rechazado'
 
-    convenio = models.ForeignKey(Convenio, null=True, on_delete=models.SET_NULL)
+    convenio = models.ForeignKey(Convenio, null=True, blank=True, on_delete=models.SET_NULL)
     fecha_resolucion = models.DateTimeField(null=True, blank=True, default=None)
-    estado = models.CharField(choices=Estado.choices)
+    estado = models.CharField(max_length=30, choices=Estado.choices)
     observaciones = models.CharField(max_length=500, blank=True, default='')
     resuelto_por = models.ForeignKey(
         Usuario,
         null=True, blank=True,
         on_delete=models.SET_NULL,
-
         validators=[usuario_gestion]
     )
 
@@ -247,32 +252,27 @@ class SolicitudConvenio(HistorialEstadoMixin, models.Model):
 
 class Cotizacion(HistorialEstadoMixin, models.Model):
     class Estado(models.TextChoices):
-        # Visible solo para gestión, gestión aún puede modificar
-        # la cotización.
+        # Visible solo para gestión, gestión aún puede modificar la cotización.
         BORRADOR = 'Borrador', 'Borrador'
 
         # Visible para el cliente, gestión no puede hacer cambios.
         ENVIADA = 'Enviada', 'Enviada'
 
-        # El cliente debe hacer una transferncia a la óptica.
+        # El cliente debe hacer una transferencia a la óptica.
         PAGO_PENDIENTE = 'Pago pendiente', 'Pago pendiente'
 
-        # El cliente notifica que ha hecho la transferencia. La
-        # óptica debe confirmar que recibió el pago.
+        # El cliente notifica que ha hecho la transferencia.
         PAGO_EN_REVISION = 'Pago en revisión', 'Pago en revisión'
 
-        # La óptica reconoce que recibió el pago, la orden se puede
-        # ejecutar.
+        # La óptica reconoce que recibió el pago, la orden se puede ejecutar.
         PAGO_APROBADO = 'Pago aprobado', 'Pago aprobado'
 
         # El cliente no acepta el total solicitado por la óptica.
-        # La óptica puede escoger entre enviar otra cotización o
-        # decidir que no va a continuar con la orden.
         RECHAZADA = 'Rechazada', 'Rechazada'
 
     fecha_de_envio = models.DateTimeField(null=True, blank=True, default=None)
-    orden_trabajo = models.OneToOneField(OrdenTrabajo, null=True, on_delete=models.SET_NULL)
-    armazon = models.ForeignKey(CatalogoArmazones, null=True, on_delete=models.SET_NULL)
+    orden_trabajo = models.OneToOneField(OrdenTrabajo, null=True, blank=True, on_delete=models.SET_NULL)
+    armazon = models.ForeignKey(CatalogoArmazones, null=True, blank=True, on_delete=models.SET_NULL)
     tratamientos_cristal = models.ManyToManyField(TratamientoCristal, blank=True)
     precio_cristal = models.IntegerField(validators=[numero_no_negativo])
     vendedor = models.ForeignKey(
@@ -281,26 +281,29 @@ class Cotizacion(HistorialEstadoMixin, models.Model):
         on_delete=models.SET_NULL,
         validators=[usuario_gestion]
     )
-    cantidad = models.IntegerField()
+    cantidad = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
     monto_cubierto_convenio = models.IntegerField(validators=[numero_no_negativo])
     aceptada = models.BooleanField(default=False)
-    firma = models.OneToOneField(Documento, null=True, on_delete=models.SET_NULL)
-    estado = models.CharField(choices=Estado.choices)
-    solicitud_convenio = models.OneToOneField(SolicitudConvenio, null=True, on_delete=models.SET_NULL)
+    firma = models.OneToOneField(Documento, null=True, blank=True, on_delete=models.SET_NULL)
+    estado = models.CharField(max_length=30, choices=Estado.choices)
+    solicitud_convenio = models.OneToOneField(SolicitudConvenio, null=True, blank=True, on_delete=models.SET_NULL)
 
     @property
     def subtotal(self):
-        precio_unitario = (
-            self.precio_cristal +
-            (0 if self.armazon is None else self.armazon.precio) +
+        tratamientos_total = (
             sum(tc.precio for tc in self.tratamientos_cristal.all())
+            if self.pk else 0
         )
-
-        return precio_unitario  * self.cantidad
+        precio_unitario = (
+            self.precio_cristal
+            + (0 if self.armazon is None else self.armazon.precio)
+            + tratamientos_total
+        )
+        return precio_unitario * self.cantidad
 
     @property
     def total(self):
-        return self.subtotal - self.monto_cubierto_convenio
+        return max(0, self.subtotal - self.monto_cubierto_convenio)
 
     def __repr__(self):
         return f"{self._meta.label}({self.pk})"
@@ -309,20 +312,20 @@ class Cotizacion(HistorialEstadoMixin, models.Model):
 class OrdenPostventa(HistorialEstadoMixin, models.Model):
     class Estado(models.TextChoices):
         SOLICITUD_RECIBIDA = 'Solicitud recibida', 'Solicitud recibida'
-        GARANTIA_APROBADA = 'Garantia aprobada', 'Garantia aprobada'
-        GARANTIA_RECHAZADA = 'Garantia rechazada', 'Garantia rechazada'
+        GARANTIA_APROBADA = 'Garantía aprobada', 'Garantía aprobada'
+        GARANTIA_RECHAZADA = 'Garantía rechazada', 'Garantía rechazada'
         LISTO_PARA_RETIRO = 'Listo para retiro', 'Listo para retiro'
         RETIRADO = 'Retirado', 'Retirado'
 
     numero_orden = models.BigIntegerField(unique=True, blank=False)
-    estado = models.CharField(choices=Estado.choices)
-    cliente = models.ForeignKey(Usuario, null=True, on_delete=models.SET_NULL, validators=[usuario_cliente])
-    producto = models.ForeignKey(OrdenTrabajo, null=True, on_delete=models.SET_NULL)
+    estado = models.CharField(max_length=40, choices=Estado.choices)
+    cliente = models.ForeignKey(Usuario, null=True, blank=True, on_delete=models.SET_NULL, validators=[usuario_cliente])
+    producto = models.ForeignKey(OrdenTrabajo, null=True, blank=True, on_delete=models.SET_NULL)
     motivo = models.CharField(max_length=200)
     descripcion_desperfecto = models.CharField(max_length=800, null=True, blank=True)
     imagenes_producto = models.ManyToManyField(Documento, blank=True)
     accion_realizada = models.CharField(max_length=600, blank=True)
-    laboratorio = models.CharField(max_length=150, null=True)
+    laboratorio = models.CharField(max_length=150, null=True, blank=True)
     entrega = models.OneToOneField(
         Entrega,
         null=True, blank=True,
@@ -336,7 +339,7 @@ class OrdenPostventa(HistorialEstadoMixin, models.Model):
 class EvaluacionPostventa(models.Model):
     orden_postventa = models.OneToOneField(
         OrdenPostventa,
-        null=True,
+        null=True, blank=True,
         on_delete=models.SET_NULL,
     )
     descripcion_falla = models.CharField(max_length=800)
