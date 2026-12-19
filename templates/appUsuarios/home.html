@@ -1,18 +1,18 @@
 {% extends "usuarios-base.html" %}
-{% load static moneda %}
+{% load static %}
 
 {% block titulo %}Mis solicitudes | Óptica Amaru{% endblock %}
 
 {% block mainContent %}
 <div class="encabezado-pagina">
   <div>
-    <h1>Hola, {{ usuario.nombre }}</h1>
+    <h1>Hola, {{ usuario.nombres }}</h1>
     <p>Aquí puedes ver el estado de tus lentes y hacer nuevas solicitudes.</p>
   </div>
 </div>
 
 <div class="acciones-home row g-3 m-3" aria-label="Accesos para solicitar servicios">
-  <div class="col-sm-6">
+  <div class="col col-sm-6">
     <section class="card card-form p-3 h-100 d-flex flex-column">
       <div class="d-flex align-items-center gap-3 mb-3">
         <span class="acciones-home-icono" aria-hidden="true"><i class="fa-solid fa-glasses"></i></span>
@@ -21,12 +21,12 @@
           <p class="text-muted small mb-0">Encuentra un armazón en nuestro catálogo.</p>
         </div>
       </div>
-      <a href="{% url 'usuarios:catalogo' %}" class="btn btn-naranja mt-auto">
+      <a href="{% url 'usuarios:catalogo-lista' %}" class="btn btn-naranja mt-auto">
         Explorar catálogo<i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
       </a>
     </section>
   </div>
-  <div class="col-sm-6">
+  <div class="col col-sm-6">
     <section class="card card-form p-3 h-100 d-flex flex-column">
       <div class="d-flex align-items-center gap-3 mb-3">
         <span class="acciones-home-icono" aria-hidden="true"><i class="fa-solid fa-screwdriver-wrench"></i></span>
@@ -35,7 +35,7 @@
           <p class="text-muted small mb-0">Te ayudamos con tus lentes actuales.</p>
         </div>
       </div>
-      <a href="{% url 'usuarios:solicitud_postventa' %}" class="btn btn-outline-naranja mt-auto">
+      <a href="{% url 'usuarios:postventa' %}" class="btn btn-outline-naranja mt-auto">
         Solicitar postventa<i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
       </a>
     </section>
@@ -74,27 +74,27 @@
 </div>
 
 <!-- Cotizaciones por responder -->
-{% for s in solicitudes %}{% if s.cotizacion_pendiente %}
+{% for ot in object_list %}{% if ot.estado == 'Cotización Pendiente' %}
 <div class="aviso-retiro d-flex flex-wrap align-items-center gap-3 mb-4">
   <i class="fa-solid fa-file-invoice-dollar fa-lg text-primary-custom"></i>
   <div class="texto">
-    <strong>Tienes una cotización por responder en la orden {{ s.numero_ot }}.</strong><br>
-    <span class="text-muted">Total a pagar: {{ s.cotizacion.total|pesos }}</span>
+    <strong>Tienes una cotización por responder en la orden {{ ot.numero_orden }}.</strong><br>
+    <span class="text-muted">Total a pagar: {{ ot.cotizacion.total }}</span>
   </div>
-  <a href="{% url 'usuarios:cotizacion' s.id %}" class="btn btn-outline-naranja btn-sm">Ver cotización</a>
+  <a href="{% url 'usuarios:cotizaciones' ot.id %}" class="btn btn-outline-naranja btn-sm">Ver cotización</a>
 </div>
 {% endif %}{% endfor %}
 
 <!-- Aviso de lentes listos -->
-{% for s in solicitudes %}{% if s.estado == 'lista' %}
+{% for ot in object_list %}{% if ot.estado == 'Listo para retiro' %}
 <div class="aviso-retiro d-flex flex-wrap align-items-center gap-3 mb-4">
   <i class="fa-solid fa-bell fa-lg text-primary-custom"></i>
   <div class="texto">
-    <strong>Tus lentes de la orden {{ s.numero_ot }} están listos.</strong><br>
+    <strong>Tus lentes de la orden {{ ot.numero_ot }} están listos.</strong><br>
     <span class="text-muted">Retíralos en la óptica de lunes a viernes, de 09:00 a 18:00. Al retirar firmarás la
       recepción desde tu celular o en el equipo del local.</span>
   </div>
-  <a href="{{ s.url }}" class="btn btn-outline-naranja btn-sm">Ver detalle</a>
+  <a href="{{ ot.url }}" class="btn btn-outline-naranja btn-sm">Ver detalle</a>
 </div>
 {% endif %}{% endfor %}
 
@@ -110,23 +110,28 @@
 </div>
 
 <div class="d-flex flex-column gap-3" id="listaSolicitudes">
-  {% for s in solicitudes %}
-  <a href="{{ s.url }}" class="card-solicitud" data-estado="{{ s.estado }}">
+  {% for ot in ordenes_trabajo %}
+  <a href="{% url 'usuarios:detalle-ot' ot.numero_orden %}" class="card-solicitud" data-estado="{{ ot.estado }}">
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
       <div>
-        <div class="ot">{{ s.numero_ot }}</div>
-        <div class="text-muted">{{ s.tipo_solicitud }} · {{ s.producto }}</div>
+        <div class="ot">OT #{{ ot.numero_orden }}</div>
+        <div class="text-muted">Orden de Trabajo · {{ ot.cotizacion.producto }}</div>
       </div>
-      <span class="badge-estado {{ s.estado_clase }}">{{ s.estado_texto }}</span>
+      <span class="badge-estado">{{ ot.estado }}</span>
     </div>
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
       <div class="meta d-flex flex-wrap gap-3">
-        {% if s.fecha_ingreso %}
-        <span><i class="fa-regular fa-calendar"></i> Ingreso: {{ s.fecha_ingreso }}</span>
+        {% if ot.fecha_ingreso %}
+        <span>
+          <i class="fa-regular fa-calendar"></i>
+          Ingreso: {{ ot.fecha_ingreso }}
+        </span>
         {% endif %}
-        {% if s.cotizacion %}
-        <span><i class="fa-regular fa-file-lines"></i> Cotización {{ s.cotizacion.get_estado_display|lower }}: {{
-          s.cotizacion.total|pesos }}</span>
+        {% if ot.cotizacion %}
+        <span>
+          <i class="fa-regular fa-file-lines"></i>
+          Cotización {{ ot.cotizacion.estado }}: {{ ot.cotizacion.total }}
+        </span>
         {% endif %}
       </div>
       <span class="ver">Ver detalle <i class="fa-solid fa-chevron-right ms-1"></i></span>
@@ -137,7 +142,7 @@
     <i class="fa-solid fa-glasses d-block"></i>
     <p class="fw-semibold mb-1">Aún no tienes solicitudes</p>
     <p class="mb-3">Solicita un cambio, reparación o fabricación de lentes en pocos pasos.</p>
-    <div><a href="{% url 'usuarios:nueva_solicitud' %}" class="btn btn-naranja">Hacer una solicitud</a></div>
+    <div><a href="{% url 'usuarios:postventa' %}" class="btn btn-naranja">Hacer una solicitud</a></div>
   </div>
   {% endfor %}
 

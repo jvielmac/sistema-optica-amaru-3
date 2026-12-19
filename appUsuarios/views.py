@@ -1,12 +1,13 @@
 from typing import Any
 
-from django.forms.forms import BaseForm
-from django.http import HttpRequest, HttpResponse
+from django.db.models.query import QuerySet
+from django.http import HttpResponse
 from django.shortcuts import render
-from django.views.generic import ListView, DetailView, CreateView, FormView, View
+from django.views.generic import ListView, DetailView, FormView, TemplateView
 from appAuth.views import RequerirClienteMixin, RequerirGestionMixin
 from django.urls import reverse_lazy
 from django.db import transaction
+from django.core.exceptions import ValidationError
 
 from appDatos import models
 from appUsuarios import forms
@@ -85,3 +86,91 @@ class SolicitudOT(FormView):
         cotizacion.tratamientos_cristal.set(cleaned_data['tratamientos_cristal'])
 
         return response
+
+
+class SolicitudPostventa(FormView):
+    template_name = 'appUsuarios/solicitud-postventa.html'
+    http_method_names = ['get', 'post']
+    form_class = forms.FormSolicitudPostventa
+    success_url = reverse_lazy('usuarios:catalogo-lista')
+
+    @transaction.atomic
+    def form_valid(self, form: Any) -> HttpResponse:
+        response = super().form_valid(form)
+
+        cleaned_data = form.cleaned_data
+
+        ultima_orden = models.OrdenPostventa.objects.order_by(
+            '-numero_orden'
+        ).first()
+
+        ultimo_nro_orden = 0 if ultima_orden is None else ultima_orden.numero_orden
+
+        cliente = self.request.user
+
+        ot_validas = [
+            ot.numero_orden for ot in models.OrdenTrabajo.objects.filter(cliente=cliente)
+        ]
+
+        if cleaned_data['producto'] not in ot_validas:
+            raise ValidationError('Esa orden de trabajo no corresponde a un producto tuyo')
+
+        postventa = models.OrdenPostventa(
+            numero_orden = ultimo_nro_orden + 1,
+            estado = models.OrdenPostventa.Estado.SOLICITUD_RECIBIDA,
+            cliente = cliente,
+            producto = models.OrdenTrabajo.objects.get(numero_orden=cleaned_data['producto']),
+            motivo = cleaned_data['motivo'],
+            descripcion_desperfecto = cleaned_data['descripcion_desperfecto'],
+            accion_realizada = '',
+            laboratorio = ''
+        ).save()
+
+        imagenes = cleaned_data['imagenes_producto']
+
+        if imagenes is not None:
+            for img in imagenes:
+                img = models.Documento(archivo = img).save()
+                postventa.imagenes_producto.add(img)
+
+        return response
+
+class HomeClientes(TemplateView):
+    template_name = 'appUsuarios/home.html'
+    http_method_names = ['get']
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+
+        # ordenes_postventa = models.OrdenPostventa.objects.filter(cliente=self.request.user)
+        # context['ordenes_postventa'] = ordenes_postventa
+
+        ordenes_trabajo = models.OrdenTrabajo.objects.filter(cliente=self.request.user)
+        context['ordenes_trabajo'] = ordenes_trabajo
+
+        context['total_listas'] = ordenes_trabajo.filter(
+            estado = models.OrdenTrabajo.Estado.LISTO_RETIRO
+        ).count()
+        context['total_entregadas'] = ordenes_trabajo.filter(
+            estado = models.OrdenTrabajo.Estado.RETIRADO
+        ).count()
+        context['total_activas'] = ordenes_trabajo.filter(
+            estado__in = [
+                models.OrdenTrabajo.Estado.SOLICITUD_RECIBIDA,
+                models.OrdenTrabajo.Estado.COTIZACION_PENDIENTE,
+                models.OrdenTrabajo.Estado.EN_MONTAJE,
+                models.OrdenTrabajo.Estado.ENVIADO_A_TALLER,
+            ]
+        ).count()
+        context['usuario'] = self.request.user
+        return context
+
+
+def home(request):
+    return render(request, 'appUsuarios/home.html', {
+        'total_activas': 'total_activas',
+        'total_listas': 'total_listas',
+        'total_entregadas': 'total_entregadas',
+        'solicitudes': ['solicitud_1', 'solicitud_2', 'solicitud_3'],
+        'total_activas': 'total_activas',
+    })

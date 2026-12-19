@@ -96,7 +96,8 @@ class Documento(models.Model):
         'documentos',
         resource_type='auto',
         unique_filename=True,
-        type='authenticated'
+        type='authenticated',
+        null=True, blank=True
     )
     fecha_documento = models.DateTimeField(auto_now_add=True)
 
@@ -112,6 +113,7 @@ class ImagenCatalogo(models.Model):
         'catalogo',
         resource_type='image',
         unique_filename=True,
+        null=True, blank=True
     )
 
     def __str__(self):
@@ -222,7 +224,7 @@ class OrdenTrabajo(HistorialEstadoMixin, models.Model):
     receta_es_externa = models.BooleanField()
     proposito_lentes = models.CharField(max_length=80)
     tipo_cristal = models.CharField(max_length=30, choices=TiposCristales.choices)
-    estado = models.CharField(max_length=40, choices=Estado.choices)
+    estado = models.CharField(max_length=60, choices=Estado.choices)
     laboratorio = models.CharField(max_length=150, null=True, blank=True)
     observaciones = models.CharField(max_length=500, blank=True, default='')
     cliente = models.ForeignKey(
@@ -330,7 +332,7 @@ class OrdenPostventa(HistorialEstadoMixin, models.Model):
         RETIRADO = 'Retirado', 'Retirado'
 
     numero_orden = models.BigIntegerField(unique=True, blank=False)
-    estado = models.CharField(max_length=40, choices=Estado.choices)
+    estado = models.CharField(max_length=90, choices=Estado.choices)
     cliente = models.ForeignKey(Usuario, null=True, blank=True, on_delete=models.SET_NULL, validators=[usuario_cliente])
     producto = models.ForeignKey(OrdenTrabajo, null=True, blank=True, on_delete=models.SET_NULL)
     motivo = models.CharField(max_length=200)

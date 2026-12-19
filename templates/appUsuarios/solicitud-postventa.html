@@ -1,0 +1,16 @@
+{% extends 'usuarios-base.html' %}
+{% load static crispy_forms_tags cloudinary %}
+{% cloudinary_includes %}
+{% cloudinary_js_config %}
+
+{% block titulo %}Solicitud de fabricación{% endblock %}
+
+{% block mainContent %}
+<div class="mb-4">
+  <h1>Cambio o reparación</h1>
+  <p>Cuéntanos qué problemas tienen tus lentes.</p>
+</div>
+
+{% crispy form %}
+</section>
+{% endblock %}
