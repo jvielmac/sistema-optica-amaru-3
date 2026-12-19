@@ -32,7 +32,7 @@
             data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de usuario">
             <span class="avatar-iniciales me-2" aria-hidden="true">{{ usuario.nombre|default:"C"|first }}{{ usuario.apellido|default:"M"|first }}</span>
             <span class="d-none d-sm-block text-start">
-              <span class="d-block fw-semibold text-dark small lh-1">{{ usuario.nombre|default:"Carlos" }} {{ usuario.apellido|default:"Mendoza" }}</span>
+              <span class="d-block fw-semibold text-dark small lh-1">{{ usuario.nombre_apellido|default:"Carlos Mendoza" }}</span>
             </span>
           </a>
           <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2 mt-2">
@@ -59,23 +59,23 @@
     </div>
     <ul class="nav flex-column mb-auto">
       <li class="nav-item">
-        <a id="to-home" href="" class="nav-link {% if sidebar_activo == 'to-home' %}active{% endif %}">
+        <a id="to-home" href="{% url 'usuarios:home' %}" class="nav-link">
           <i class="fa-solid fa-home"></i> Home
         </a>
       </li>
       <li class="nav-item">
-        <a id="to-catalogo" href="" class="nav-link {% if sidebar_activo == 'to-catalogo' %}active{% endif %}">
+        <a id="to-catalogo" href="{% url 'usuarios:catalogo-lista' %}" class="nav-link">
           <i class="fa-solid fa-glasses"></i> Catalogo
         </a>
       </li>
       <li class="nav-item">
-        <a id="to-solicitud-postventa" href="" class="nav-link d-flex {% if sidebar_activo == 'to-solicitud-postventa' %}active{% endif %}">
+        <a id="to-solicitud-postventa" href="{% url 'usuarios:postventa' %}" class="nav-link d-flex">
           <i class="fa-solid fa-toolbox"></i>
           <span>Servicio de postventa</span>
         </a>
       </li>
       <li class="nav-item">
-        <a id="to-perfil" href="" class="nav-link {% if sidebar_activo == 'to-perfil' %}active{% endif %}">
+        <a id="to-perfil" href="" class="nav-link">
           <i class="fa-solid fa-user"></i> Mi perfil
         </a>
       </li>

@@ -60,3 +60,17 @@ class Usuario(AbstractUser):
     @property
     def apellidos(self):
         return self.last_name
+
+    @property
+    def nombre_apellido(self):
+        nombre = self.first_name.split(maxsplit=1)[0]
+        apellido = self.last_name.split(maxsplit=1)[0]
+        return f'{nombre} {apellido}'
+
+    @property
+    def nombre(self):
+        return self.first_name.split(maxsplit=1)[0]
+
+    @property
+    def apellido(self):
+        return self.last_name.split(maxsplit=1)[0]
