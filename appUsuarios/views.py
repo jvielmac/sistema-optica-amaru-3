@@ -18,11 +18,21 @@ class Catalogo(ListView):
     http_method_names = ['get']
     paginate_by = 15
 
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context['usuario'] = self.request.user
+        return context
+
 
 class CatalogoDetalle(DetailView):
     template_name = 'appUsuarios/catalogo-detalle.html'
     model = models.CatalogoArmazones
     http_method_names = ['get']
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context['usuario'] = self.request.user
+        return context
 
 
 class SolicitudOT(FormView):
@@ -34,6 +44,7 @@ class SolicitudOT(FormView):
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         context['armazon'] = models.CatalogoArmazones.objects.get(pk=self.kwargs['pk_armazon'])
+        context['usuario'] = self.request.user
         return context
 
     @transaction.atomic
@@ -93,6 +104,11 @@ class SolicitudPostventa(FormView):
     http_method_names = ['get', 'post']
     form_class = forms.FormSolicitudPostventa
     success_url = reverse_lazy('usuarios:catalogo-lista')
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context['usuario'] = self.request.user
+        return context
 
     @transaction.atomic
     def form_valid(self, form: Any) -> HttpResponse:
@@ -164,13 +180,3 @@ class HomeClientes(TemplateView):
         ).count()
         context['usuario'] = self.request.user
         return context
-
-
-def home(request):
-    return render(request, 'appUsuarios/home.html', {
-        'total_activas': 'total_activas',
-        'total_listas': 'total_listas',
-        'total_entregadas': 'total_entregadas',
-        'solicitudes': ['solicitud_1', 'solicitud_2', 'solicitud_3'],
-        'total_activas': 'total_activas',
-    })
