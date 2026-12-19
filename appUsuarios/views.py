@@ -6,6 +6,7 @@ from django.shortcuts import render
 from django.views.generic import ListView, DetailView, CreateView, FormView, View
 from appAuth.views import RequerirClienteMixin, RequerirGestionMixin
 from django.urls import reverse_lazy
+from django.db import transaction
 
 from appDatos import models
 from appUsuarios import forms
@@ -34,6 +35,7 @@ class SolicitudOT(FormView):
         context['armazon'] = models.CatalogoArmazones.objects.get(pk=self.kwargs['pk_armazon'])
         return context
 
+    @transaction.atomic
     def form_valid(self, form: Any) -> HttpResponse:
         response = super().form_valid(form)
 
