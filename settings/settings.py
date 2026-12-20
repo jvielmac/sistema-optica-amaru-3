@@ -22,6 +22,8 @@ mimetypes.add_type("image/webp", ".webp", True)
 
 AUTH_USER_MODEL = "appAuth.Usuario"
 
+LOGIN_URL = "/"
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
