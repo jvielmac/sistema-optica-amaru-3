@@ -1,9 +1,7 @@
-from django.contrib.auth.forms import AuthenticationForm
+
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import redirect
 from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth.mixins import AccessMixin
-from django.urls import reverse_lazy
 
 from django.views.generic import FormView
 
@@ -11,52 +9,22 @@ from . import forms
 from appAuth.models import Usuario
 
 
-class LoginCliente(LoginView):
+class Login(LoginView):
     http_method_names = ['get', 'post', 'options']
     template_name = 'appAuth/clientes.html'
     form_class = forms.FormLogin
 
-    def get_redirect_url(self) -> str:
-        return '/clientes/home/'
-
-    def form_valid(self, form: AuthenticationForm) -> HttpResponse:
-        response = super().form_valid(form)
-        usuario : Usuario = form.get_user()
-
-        if usuario.es_gestion:
-            return self.form_invalid(form)
-
-        return response
-
-
-class LoginGestion(LoginView):
-    http_method_names = ['get', 'post', 'options']
-    template_name = 'appAuth/gestion.html'
-    form_class = forms.FormLogin
-
-    def get_redirect_url(self) -> str:
-        return '/gestion/home/'
-
-    def form_valid(self, form: AuthenticationForm) -> HttpResponse:
-        response = super().form_valid(form)
-        usuario : Usuario = form.get_user()
-
-        if not usuario.es_gestion:
-            return self.form_invalid(form)
-
-        return response
+    def get_default_redirect_url(self) -> str:
+        return '/gestion/' if self.request.user.es_gestion else '/clientes/'
 
 
 class Logout(LogoutView):
     http_method_names = ['get', 'post', 'options']
-
-    def get_redirect_url(self) -> str:
-        usuario = self.request.user
-        return '/gestion/home/' if usuario.es_gestion else '/clientes/home/'
+    next_page = '/'
 
 
 class RegistroCliente(FormView):
-    success_url = '/clientes/home'
+    success_url = '/clientes/'
     template_name = 'appAuth/registro.html'
     http_method_names = ['get', 'post', 'options']
     form_class = forms.FormRegistroCliente
@@ -64,10 +32,6 @@ class RegistroCliente(FormView):
     def form_valid(self, form: forms.FormRegistroCliente) -> HttpResponse:
         form.save()
         return super().form_valid(form)
-
-
-def redirect_root(request):
-    return redirect('/clientes')
 
 ## Proteccion de vistas
 

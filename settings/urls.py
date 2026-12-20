@@ -17,14 +17,14 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
+from django.http import HttpResponse
+
 from appAuth import views
 
 urlpatterns = [
     path('gestion/admin/', admin.site.urls),
-    path('', views.redirect_root, name='root'),
-    path('clientes/', views.LoginCliente.as_view(), name='login_clientes'),
+    path('', views.Login.as_view(), name='login'),
     path('clientes/registro/', views.RegistroCliente.as_view(), name='registro_clientes'),
-    path('gestion/', views.LoginGestion.as_view(), name='login_gestion'),
     path('logout/', views.Logout.as_view(), name='logout'),
 
     path('clientes/', include('appUsuarios.urls')),

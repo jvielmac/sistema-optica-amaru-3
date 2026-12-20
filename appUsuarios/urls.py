@@ -14,6 +14,6 @@ urlpatterns = [
     path('postventa/', SolicitudPostventa.as_view(), name='postventa'),
     path('catalogo/<int:pk>/', CatalogoDetalle.as_view(), name='catalogo'),
     path('catalogo/<int:pk_armazon>/solicitar/', SolicitudOT.as_view(), name='solicitud-ot'),
-    path('home/', HomeClientes.as_view(), name='home'),
-    path('detalle-orden/ot/<int:numero_orden>/', lambda rq, numero_orden: HttpResponse(f'usuarios:cotizaciones {numero_orden}'), name='detalle-ot')
+    path('', HomeClientes.as_view(), name='home'),
+    path('detalle-orden/ot/<int:pk>/', DetalleOT.as_view(), name='detalle-ot'),
 ]
