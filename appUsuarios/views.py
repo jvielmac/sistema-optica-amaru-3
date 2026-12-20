@@ -87,8 +87,9 @@ class SolicitudOT(RequerirClienteMixin, FormView):
             solicitud = models.SolicitudConvenio(
                 convenio = cleaned_data['convenio'],
                 estado = models.SolicitudConvenio.Estado.PENDIENTE,
-            ).save()
+            )
 
+            solicitud.save()
             cotizacion.solicitud_convenio = solicitud
 
         cotizacion.save()
@@ -139,14 +140,17 @@ class SolicitudPostventa(RequerirClienteMixin, FormView):
             descripcion_desperfecto = cleaned_data['descripcion_desperfecto'],
             accion_realizada = '',
             laboratorio = ''
-        ).save()
+        )
 
         imagenes = cleaned_data['imagenes_producto']
 
         if imagenes is not None:
             for img in imagenes:
-                img = models.Documento(archivo = img).save()
+                img = models.Documento(archivo = img)
+                img.save()
                 postventa.imagenes_producto.add(img)
+
+        postventa.save()
 
         return response
 
