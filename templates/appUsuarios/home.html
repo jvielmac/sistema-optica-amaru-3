@@ -115,7 +115,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
       <div>
         <div class="ot">OT #{{ ot.numero_orden }}</div>
-        <div class="text-muted">Orden de Trabajo · {{ ot.cotizacion.producto }}</div>
+        <div class="text-muted">{{ ot.cotizacion.armazon.marca }} · {{ ot.cotizacion.armazon.modelo }}</div>
       </div>
       <span class="badge-estado">{{ ot.estado }}</span>
     </div>
