@@ -1,10 +1,9 @@
 from typing import Any
 
-from django.db.models.query import QuerySet
-from django.http import HttpResponse
-from django.shortcuts import render
-from django.views.generic import ListView, DetailView, FormView, TemplateView
-from appAuth.views import RequerirClienteMixin, RequerirGestionMixin
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import redirect
+from django.views.generic import ListView, DetailView, FormView, TemplateView, View
+from appAuth.views import RequerirClienteMixin
 from django.urls import reverse_lazy
 from django.db import transaction
 from django.core.exceptions import ValidationError
@@ -12,7 +11,7 @@ from django.core.exceptions import ValidationError
 from appDatos import models
 from appUsuarios import forms
 
-class Catalogo(ListView):
+class Catalogo(RequerirClienteMixin, ListView):
     template_name = 'appUsuarios/catalogo.html'
     queryset = models.CatalogoArmazones.objects.all()
     http_method_names = ['get']
@@ -24,7 +23,7 @@ class Catalogo(ListView):
         return context
 
 
-class CatalogoDetalle(DetailView):
+class CatalogoDetalle(RequerirClienteMixin, DetailView):
     template_name = 'appUsuarios/catalogo-detalle.html'
     model = models.CatalogoArmazones
     http_method_names = ['get']
@@ -35,7 +34,7 @@ class CatalogoDetalle(DetailView):
         return context
 
 
-class SolicitudOT(FormView):
+class SolicitudOT(RequerirClienteMixin, FormView):
     template_name = 'appUsuarios/solicitud-fabricacion.html'
     form_class = forms.FormSolicitudOT
     http_method_names = ['get', 'post']
@@ -99,7 +98,7 @@ class SolicitudOT(FormView):
         return response
 
 
-class SolicitudPostventa(FormView):
+class SolicitudPostventa(RequerirClienteMixin, FormView):
     template_name = 'appUsuarios/solicitud-postventa.html'
     http_method_names = ['get', 'post']
     form_class = forms.FormSolicitudPostventa
@@ -151,7 +150,8 @@ class SolicitudPostventa(FormView):
 
         return response
 
-class HomeClientes(TemplateView):
+
+class HomeClientes(RequerirClienteMixin, TemplateView):
     template_name = 'appUsuarios/home.html'
     http_method_names = ['get']
 
@@ -180,3 +180,29 @@ class HomeClientes(TemplateView):
         ).count()
         context['usuario'] = self.request.user
         return context
+
+
+class DetalleOT(RequerirClienteMixin, DetailView):
+    template_name = 'appUsuarios/ot-detalle.html'
+    model = models.OrdenTrabajo
+    http_method_names = ['get']
+
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        if request.user != self.get_object().cliente:
+            return self.handle_no_permission()
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context['usuario'] = self.request.user
+        return context
+
+
+class NotificarPagoPost(RequerirClienteMixin, View):
+    http_method_names = ['post']
+
+    def post(self, ot_pk):
+        ot = models.OrdenTrabajo.objects.get(pk=ot_pk)
+        ot.cotizacion.aceptada = True
+        ot.cotizacion.estado = models.Cotizacion.Estado.PAGO_EN_REVISION
+        return redirect('ot-detalle', ot_pk)

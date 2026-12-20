@@ -47,7 +47,7 @@ class HistorialEstadoMixin:
         return RegistroEstado.objects.filter(
             modelo_objeto=self._meta.label_lower,
             pk_objeto=self.pk,
-        )
+        ).order_by('-fecha')
 
 ##### FIN CLASES AUXILIARES #####
 

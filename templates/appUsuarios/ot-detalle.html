@@ -1,0 +1,276 @@
+{% extends 'usuarios-base.html' %}
+{% load static crispy_forms_tags %}
+
+{% block titulo %}OT #{{ object.numero_orden }} | Óptica Amaru{% endblock %}
+
+{% block css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/usuarios-ot-detalle.css' %}">
+{% endblock %}
+
+{% block mainContent %}
+
+{# Encabezado principal #}
+<header
+  class="encabezado-pagina ot-detalle-header d-flex flex-wrap justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+  <div>
+    <nav class="migas mb-2" aria-label="Ruta de navegación">
+      <a href="{% url 'usuarios:home' %}">
+        <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Volver a mis solicitudes
+      </a>
+    </nav>
+    <h1 class="mb-1">Detalle de la orden de trabajo</h1>
+    <p class="text-muted mb-0 fw-medium">OT #{{ object.numero_orden }}</p>
+  </div>
+
+  <span class="badge-estado
+    {% if object.estado == 'Solicitud recibida' %}estado-ingresada
+    {% elif object.estado == 'Cotización Pendiente' %}estado-revision
+    {% elif object.estado == 'Enviado a taller' or object.estado == 'En montaje' %}estado-laboratorio
+    {% elif object.estado == 'Listo para retiro' %}estado-lista
+    {% elif object.estado == 'Lentes retirados' %}estado-entregada
+    {% elif object.estado == 'Cancelada' %}estado-rechazada
+    {% else %}estado-revision{% endif %}">
+    {{ object.estado }}
+  </span>
+</header>
+
+{# Banner de acción: Cotización Pendiente #}
+{% if object.estado == 'Cotización Pendiente' and object.cotizacion.estado == 'Enviada' %}
+<section class="ot-alerta ot-alerta-pago rounded-4 p-4 mb-4" aria-labelledby="titulo-cotizacion-pendiente">
+  <div class="d-flex align-items-start gap-3 mb-3">
+    <span class="ot-alerta-icono ot-alerta-icono-pago" aria-hidden="true">
+      <i class="fa-solid fa-money-bill-transfer"></i>
+    </span>
+    <div>
+      <h2 id="titulo-cotizacion-pendiente" class="h5 fw-bold mb-1">Tienes una cotización pendiente</h2>
+      <p class="text-muted small mb-0">
+        Realiza la transferencia con los siguientes datos y adjunta tu comprobante para iniciar la producción.
+      </p>
+    </div>
+  </div>
+
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-5">
+      <div class="ot-datos-transferencia p-3 rounded-3 h-100">
+        <h3 class="h6 fw-bold text-uppercase small text-muted mb-3">Datos para transferencia</h3>
+        <dl class="ot-transferencia-list mb-0">
+          <div class="d-flex justify-content-between gap-2 py-2">
+            <dt class="text-muted fw-normal">Titular</dt>
+            <dd class="fw-semibold text-end mb-0">Juanita Lopez</dd>
+          </div>
+          <div class="d-flex justify-content-between gap-2 py-2">
+            <dt class="text-muted fw-normal">RUT</dt>
+            <dd class="fw-semibold text-end mb-0">11111111-1</dd>
+          </div>
+          <div class="d-flex justify-content-between gap-2 py-2">
+            <dt class="text-muted fw-normal">Banco</dt>
+            <dd class="fw-semibold text-end mb-0">BancoEstado</dd>
+          </div>
+          <div class="d-flex justify-content-between gap-2 py-2">
+            <dt class="text-muted fw-normal">Tipo de cuenta</dt>
+            <dd class="fw-semibold text-end mb-0">Cuenta Vista</dd>
+          </div>
+          <div class="d-flex justify-content-between gap-2 py-2">
+            <dt class="text-muted fw-normal">N° de cuenta</dt>
+            <dd class="fw-semibold text-end mb-0 font-monospace">000222000</dd>
+          </div>
+          {% if object.cotizacion %}
+          <div class="d-flex justify-content-between gap-2 pt-2 mt-1 border-top">
+            <dt class="fw-semibold">Monto a transferir</dt>
+            <dd class="fw-bold text-end mb-0 ot-monto-destacado">${{ object.cotizacion.total }}</dd>
+          </div>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="ot-form-comprobante p-3 p-md-4 rounded-3">
+        <form action="{% url 'notificar-pago' object.pk %}" method="post">
+          <button type="submit">Ya hice el pago</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# Banner de acción: Listo para retiro #}
+{% if object.estado == 'Listo para retiro' %}
+<section class="ot-alerta ot-alerta-retiro rounded-4 p-4 mb-4" aria-labelledby="titulo-listo-retiro">
+  <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+    <div class="d-flex align-items-start gap-3">
+      <span class="ot-alerta-icono ot-alerta-icono-retiro" aria-hidden="true">
+        <i class="fa-solid fa-circle-check"></i>
+      </span>
+      <div>
+        <h2 id="titulo-listo-retiro" class="h5 fw-bold mb-1">¡Tus lentes ya están listos!</h2>
+        <p class="mb-0 text-secondary">
+          Retíralos en la óptica. Si todo está en orden, puedes firmar presencialmente o adelantar tu firma digital para
+          ahorrar tiempo.
+        </p>
+      </div>
+    </div>
+    <a href="" class="btn btn-naranja px-4 py-2 fw-semibold flex-shrink-0">
+      <i class="fa-solid fa-pen-nib me-2" aria-hidden="true"></i>Firmar ahora
+    </a>
+  </div>
+</section>
+{% endif %}
+
+{# Secciones principales: Información + Convenio y Cotización #}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="ot-detalle-card card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column">
+      <h2 class="h5 fw-bold section-title">
+        <i class="fa-solid fa-glasses acciones-home-icono me-2" aria-hidden="true"></i>
+        Información de la orden
+      </h2>
+
+      <dl class="ot-detalle-list mb-0">
+        <div class="ot-detalle-fila d-flex justify-content-between gap-3 py-3">
+          <dt class="text-muted fw-normal">Tipo de cristal</dt>
+          <dd class="text-dark fw-semibold text-end mb-0">{{ object.get_tipo_cristal_display }}</dd>
+        </div>
+        <div class="ot-detalle-fila d-flex justify-content-between gap-3 py-3">
+          <dt class="text-muted fw-normal">Propósito de los lentes</dt>
+          <dd class="text-dark fw-semibold text-end mb-0">{{ object.proposito_lentes|default:"No especificado" }}</dd>
+        </div>
+        <div class="ot-detalle-fila d-flex justify-content-between gap-3 py-3">
+          <dt class="text-muted fw-normal">Laboratorio</dt>
+          <dd class="text-dark fw-semibold text-end mb-0">{{ object.laboratorio|default:"Por asignar" }}</dd>
+        </div>
+        {% if object.observaciones %}
+        <div class="ot-detalle-fila py-3">
+          <dt class="text-muted fw-normal mb-2">Observaciones</dt>
+          <dd class="ot-observaciones text-dark mb-0 p-3 rounded-3">{{ object.observaciones }}</dd>
+        </div>
+        {% endif %}
+      </dl>
+
+      {% with solicitud=object.cotizacion.solicitud_convenio %}
+      <div class="ot-detalle-convenio p-3 p-md-4 mt-4 mt-lg-auto">
+        <h3 class="h6 fw-bold mb-3 d-flex align-items-center">
+          <i class="fa-solid fa-handshake acciones-home-icono me-2" aria-hidden="true"></i>
+          Convenio
+        </h3>
+        <dl class="mb-0">
+          <div class="d-flex justify-content-between align-items-center gap-3 {% if solicitud %}mb-2{% endif %}">
+            <dt class="text-muted fw-normal">Institución</dt>
+            <dd class="text-dark fw-semibold text-end mb-0">
+              {% if solicitud.convenio %}
+              {{ solicitud.convenio.nombre_institucion }}
+              {% else %}
+              No asignado
+              {% endif %}
+            </dd>
+          </div>
+          {% if solicitud %}
+          <div class="d-flex justify-content-between align-items-center gap-3 pt-2 border-top">
+            <dt class="text-muted fw-normal mb-0">Estado</dt>
+            <dd class="mb-0">
+              <span class="ot-detalle-estado-convenio">{{ solicitud.get_estado_display }}</span>
+            </dd>
+          </div>
+          {% endif %}
+        </dl>
+      </div>
+      {% endwith %}
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="ot-detalle-card card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column">
+      <h2 class="h5 fw-bold section-title">
+        <i class="fa-solid fa-file-invoice-dollar acciones-home-icono me-2" aria-hidden="true"></i>
+        Cotización
+      </h2>
+
+      {% if object.cotizacion %}
+      {% with cotizacion=object.cotizacion %}
+      <dl class="ot-detalle-list mb-0">
+        {% if cotizacion.armazon %}
+        <div class="ot-detalle-fila d-flex justify-content-between gap-3 py-3">
+          <dt class="text-muted fw-normal">
+            Armazón
+            <span class="d-block small text-secondary">{{ cotizacion.armazon.marca }} {{ cotizacion.armazon.modelo}}</span>
+          </dt>
+          <dd class="text-dark fw-semibold text-end mb-0">${{ cotizacion.armazon.precio }}</dd>
+        </div>
+        {% endif %}
+
+        <div class="ot-detalle-fila d-flex justify-content-between gap-3 py-3">
+          <dt class="text-muted fw-normal">Cristales</dt>
+          <dd class="text-dark fw-semibold text-end mb-0">${{ cotizacion.precio_cristal }}</dd>
+        </div>
+
+        {% if cotizacion.tratamientos_cristal.all %}
+        <div class="ot-detalle-fila py-3">
+          <dt class="text-muted fw-normal mb-2">Tratamientos</dt>
+          <ul class="list-unstyled mb-0 ot-tratamientos-list">
+            {% for tratamiento in cotizacion.tratamientos_cristal.all %}
+            <li class="d-flex justify-content-between gap-3 py-1">
+              <span class="small text-secondary">{{ tratamiento.nombre_tratamiento }}</span>
+              <span class="small fw-semibold text-dark">${{ tratamiento.precio }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <div class="ot-detalle-fila d-flex justify-content-between gap-3 py-3">
+          <dt class="text-muted fw-normal">Cantidad</dt>
+          <dd class="text-dark fw-semibold text-end mb-0">{{ cotizacion.cantidad }}</dd>
+        </div>
+        <div class="ot-detalle-fila d-flex justify-content-between gap-3 py-3">
+          <dt class="text-muted fw-normal">Subtotal</dt>
+          <dd class="text-dark fw-semibold text-end mb-0">${{ cotizacion.subtotal }}</dd>
+        </div>
+        <div class="ot-detalle-fila d-flex justify-content-between gap-3 py-3">
+          <dt class="text-muted fw-normal">Cubierto por convenio</dt>
+          <dd class="text-success fw-semibold text-end mb-0">-${{ cotizacion.monto_cubierto_convenio }}</dd>
+        </div>
+      </dl>
+
+      <div class="ot-detalle-total d-flex justify-content-between align-items-center mt-auto pt-3 px-3 pb-3">
+        <span class="fw-semibold">Total a pagar</span>
+        <strong class="fs-4">${{ cotizacion.total }}</strong>
+      </div>
+      {% endwith %}
+      {% else %}
+      <div class="estado-vacio my-auto py-5 text-center text-muted">
+        <i class="fa-solid fa-file-circle-question fa-2x d-block mb-3 opacity-50" aria-hidden="true"></i>
+        <p class="mb-0">Tu cotización aún no ha sido generada.</p>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+{# Sección: Historial de la orden #}
+<section class="ot-detalle-card card border-0 shadow-sm rounded-4 p-4 mt-4" aria-labelledby="titulo-historial">
+  <h2 id="titulo-historial" class="h5 fw-bold section-title">
+    <i class="fa-solid fa-clock-rotate-left acciones-home-icono me-2" aria-hidden="true"></i>
+    Historial de la orden
+  </h2>
+
+  <ol class="ot-timeline list-unstyled mb-0">
+    {% for evento in object.historial %}
+    <li class="ot-timeline-item {% if forloop.first %}es-actual{% endif %}">
+      <span class="ot-timeline-punto" aria-hidden="true"></span>
+      <div
+        class="ot-timeline-contenido d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-1">
+        <span class="fw-semibold text-dark">{{ evento.estado }}</span>
+        <time class="text-muted small">{{ evento.fecha }}</time>
+      </div>
+    </li>
+    {% empty %}
+    <li class="text-muted small py-2">Aún no hay movimientos registrados para esta orden.</li>
+    {% endfor %}
+  </ol>
+</section>
+
+{% endblock %}
+
+{% block scripts %}{% endblock %}

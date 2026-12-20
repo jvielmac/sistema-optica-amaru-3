@@ -111,7 +111,7 @@
 
 <div class="d-flex flex-column gap-3" id="listaSolicitudes">
   {% for ot in ordenes_trabajo %}
-  <a href="{% url 'usuarios:detalle-ot' ot.numero_orden %}" class="card-solicitud" data-estado="{{ ot.estado }}">
+  <a href="{% url 'usuarios:detalle-ot' ot.pk %}" class="card-solicitud" data-estado="{{ ot.estado }}">
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
       <div>
         <div class="ot">OT #{{ ot.numero_orden }}</div>
