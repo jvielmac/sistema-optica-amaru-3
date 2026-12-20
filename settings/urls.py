@@ -28,5 +28,5 @@ urlpatterns = [
     path('logout/', views.Logout.as_view(), name='logout'),
 
     path('clientes/', include('appUsuarios.urls')),
-    # path('gestion/', include('appGestion')),
+    path('gestion/', include('appGestion.urls')),
 ]

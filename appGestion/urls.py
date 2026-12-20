@@ -8,4 +8,5 @@ from appGestion.views import *
 app_name = 'gestion'
 
 urlpatterns = [
+    path('', HomeGestion.as_view(), name='home'),
 ]

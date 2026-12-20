@@ -36,22 +36,35 @@ class RegistroCliente(FormView):
 ## Proteccion de vistas
 
 class RequerirRolesBaseMixin(AccessMixin):
-    roles_permitidos = []
+    roles = []
+
+    # 'permitir' permite acceso todos los roles de la
+    #            lista y prohibe acceso a los demás
+    # 'prohibir' prohibe acceso todos los roles de la
+    #            lista y permite acceso a los demás
+    PERMITIR = 'permitir'
+    PROHIBIR = 'prohibir'
+
+    regla = PERMITIR
 
     def dispatch(self, request, *args, **kwargs):
+        en_roles = request.user.rol in self.roles
+
         if not request.user.is_authenticated:
             return self.handle_no_permission()
-        if request.user.rol not in self.roles_permitidos:
+
+        if en_roles and self.regla == self.PROHIBIR:
             return self.handle_no_permission()
+        elif not en_roles and self.regla == self.PERMITIR:
+            return self.handle_no_permission()
+
         return super().dispatch(request, *args, **kwargs)
 
 
 class RequerirClienteMixin(RequerirRolesBaseMixin):
-    roles_permitidos = [Usuario.Rol.CLIENTE]
+    roles = [Usuario.Rol.CLIENTE]
 
 
 class RequerirGestionMixin(RequerirRolesBaseMixin):
-    roles_permitidos = [
-        rol for rol in Usuario.Rol.choices
-        if rol != Usuario.Rol.CLIENTE
-    ]
+    roles = [Usuario.Rol.CLIENTE]
+    regla = RequerirRolesBaseMixin.PROHIBIR
