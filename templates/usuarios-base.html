@@ -11,8 +11,8 @@
 <body class="bg-body-light">
   <a href="#content-wrapper" class="visually-hidden-focusable saltar-contenido">Saltar al contenido</a>
 
-  <!-- TOP NAVBAR -->
-  <nav class="navbar navbar-expand navbar-light navbar-top fixed-top px-3 px-md-4">
+    <!-- TOP NAVBAR -->
+  <nav class="navbar navbar-expand navbar-light navbar-top fixed-top px-4">
     <div class="container-fluid ps-0">
       <!-- Brand & Sidebar Toggle -->
       <div class="d-flex align-items-center">
@@ -25,7 +25,7 @@
         </a>
       </div>
 
-      <!-- Right Nav Icons & User Menu -->
+       <!-- Right Nav Icons & User Menu -->
       <ul class="navbar-nav align-items-center ms-auto">
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle d-flex align-items-center p-0" href="#" role="button"
@@ -36,8 +36,6 @@
             </span>
           </a>
           <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2 mt-2">
-            <li><a class="dropdown-item py-2" href=""><i class="fa-solid fa-user me-2 text-muted"></i> Mi Perfil</a></li>
-            <li><hr class="dropdown-divider"></li>
             <li>
               <!-- Cerrar sesión se hace con POST + CSRF (Django no acepta GET para logout) -->
               <form method="post" action="{% url 'logout' %}">
@@ -52,8 +50,7 @@
   </nav>
 
   <!-- SIDEBAR -->
-  {% with url_actual=request.resolver_match.url_name %}
-  <nav id="sidebar" class="d-flex flex-column py-3" aria-label="Menú principal">
+  <nav id="sidebar" class="d-flex flex-column py-3">
     <div class="px-3 mb-3">
       <span class="text-uppercase text-muted fw-bold" style="font-size: 11px; letter-spacing: 0.5px;">Menú Principal</span>
     </div>
@@ -86,7 +83,7 @@
       <p class="mb-0">Lunes a viernes<br>09:00 a 18:00</p>
     </div>
   </nav>
-  {% endwith %}
+
   <div class="sidebar-fondo" id="sidebarFondo"></div>
 
   <!-- MAIN CONTENT AREA -->

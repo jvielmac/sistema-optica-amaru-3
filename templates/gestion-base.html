@@ -10,7 +10,6 @@
 {% block body%}
 
 <body class="bg-body-light">
-  {% with personal=request.user.usuarioGestion url_actual=request.resolver_match.url_name %}
   <!-- TOP NAVBAR -->
   <nav class="navbar navbar-expand navbar-light navbar-top fixed-top px-4">
     <div class="container-fluid ps-0">
@@ -85,9 +84,6 @@
     <span>Aquí va el contenido principal</span>
     {% endblock %}
   </main>
-
-
-  {% endwith %}
 
   <script src="{% static 'js/gestion/menu.js' %}" defer></script>
   {% block scripts %}{% endblock %}
