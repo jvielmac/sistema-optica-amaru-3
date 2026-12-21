@@ -210,3 +210,27 @@ class NotificarPagoPost(RequerirClienteMixin, View):
         ot.cotizacion.aceptada = True
         ot.cotizacion.estado = models.Cotizacion.Estado.PAGO_EN_REVISION
         return redirect('ot-detalle', ot_pk)
+
+class AceptarCotizacion(RequerirClienteMixin, View):
+    http_method_names = ['post']
+    def post(self, request, pk_cot):
+        cotizacion = models.Cotizacion.objects.get(pk=pk_cot)
+        Estados = models.Cotizacion.Estado
+        if (cotizacion.estado == Estados.PAGO_PENDIENTE):
+            cotizacion.cambiar_estado(models.Cotizacion.Estado.PAGO_EN_REVISION)
+            cotizacion.aceptada = True
+            cotizacion.save()
+
+        return redirect('usuarios:detalle-ot', pk=cotizacion.orden_trabajo.pk)
+
+
+class RechazarCotizacion(RequerirClienteMixin, View):
+    http_method_names = ['post']
+    def post(self, request, pk_cot):
+        cotizacion = models.Cotizacion.objects.get(pk=pk_cot)
+        Estados = models.Cotizacion.Estado
+        if (cotizacion.estado == Estados.PAGO_EN_REVISION):
+            cotizacion.cambiar_estado(Estados.RECHAZADA)
+            cotizacion.save()
+
+        return redirect('usuarios:detalle-ot', pk=cotizacion.orden_trabajo.pk)

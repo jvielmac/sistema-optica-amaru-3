@@ -1,0 +1,139 @@
+{% extends 'gestion-base.html' %}
+{% load static crispy_forms_tags %}
+
+{% block titulo %}Órdenes de trabajo | Óptica Amaru{% endblock %}
+
+{% block css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/gestion-ot-lista.css' %}">
+{% endblock %}
+
+{% block mainContent %}
+
+{# Encabezado principal #}
+<header class="encabezado-pagina d-flex flex-wrap justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="mb-1">Órdenes de trabajo</h1>
+    <p class="text-muted mb-0">
+      {% if is_paginated %}
+        {{ page_obj.paginator.count }} órdenes registradas
+      {% else %}
+        {{ object_list|length }} órdenes registradas
+      {% endif %}
+    </p>
+  </div>
+</header>
+
+{# Listado principal #}
+<section class="ot-lista-card card border-0 shadow-sm rounded-4 overflow-hidden">
+  {% if object_list %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 ot-lista-tabla">
+      <thead>
+        <tr>
+          <th scope="col" class="ps-4">N° Orden</th>
+          <th scope="col">Estado orden</th>
+          <th scope="col">Cotización</th>
+          <th scope="col" class="text-end">Total</th>
+          <th scope="col" class="text-end pe-4">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ot in object_list %}
+        <tr>
+          <td class="ps-4">
+            <span class="fw-bold text-dark">OT #{{ ot.numero_orden }}</span>
+          </td>
+
+          <td>
+            <span class="badge-estado
+              {% if ot.estado == 'Solicitud recibida' %}estado-ingresada
+              {% elif ot.estado == 'Cotización Pendiente' %}estado-revision
+              {% elif ot.estado == 'Enviado a taller' or ot.estado == 'En montaje' %}estado-laboratorio
+              {% elif ot.estado == 'Listo para retiro' %}estado-lista
+              {% elif ot.estado == 'Lentes retirados' %}estado-entregada
+              {% elif ot.estado == 'Cancelada' %}estado-rechazada
+              {% else %}estado-revision{% endif %}">
+              {{ ot.estado }}
+            </span>
+          </td>
+
+          <td>
+            {% if ot.cotizacion %}
+            <span class="badge-estado
+              {% if ot.cotizacion.estado == 'Pendiente' or ot.cotizacion.estado == 'Borrador' %}estado-revision
+              {% elif ot.cotizacion.estado == 'Enviada' %}estado-ingresada
+              {% elif ot.cotizacion.estado == 'Pagada' or ot.cotizacion.estado == 'Aprobada' %}estado-lista
+              {% elif ot.cotizacion.estado == 'Rechazada' or ot.cotizacion.estado == 'Cancelada' %}estado-rechazada
+              {% else %}estado-revision{% endif %}">
+              {{ ot.cotizacion.get_estado_display|default:ot.cotizacion.estado }}
+            </span>
+            {% else %}
+            <span class="badge rounded-pill text-bg-light border text-muted fw-normal">Sin cotización</span>
+            {% endif %}
+          </td>
+
+          <td class="text-end fw-semibold text-dark">
+            {% if ot.cotizacion %}
+              ${{ ot.cotizacion.total }}
+            {% else %}
+              <span class="text-muted fw-normal">—</span>
+            {% endif %}
+          </td>
+
+          <td class="text-end pe-4">
+            <a href="{% url 'gestion:detalle-ot' ot.pk %}" class="btn btn-outline-naranja btn-sm fw-semibold">
+              Ver detalle<i class="fa-solid fa-chevron-right ms-1 small" aria-hidden="true"></i>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {# Paginación estándar de ListView #}
+  {% if is_paginated %}
+  <nav class="ot-paginacion d-flex justify-content-between align-items-center flex-wrap gap-2 px-4 py-3 border-top"
+       aria-label="Paginación de órdenes de trabajo">
+    <span class="small text-muted">
+      Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+    </span>
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+        {% if page_obj.has_previous %}
+        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+        {% else %}
+        <span class="page-link">Anterior</span>
+        {% endif %}
+      </li>
+
+      {% for num in page_obj.paginator.page_range %}
+      <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+      </li>
+      {% endfor %}
+
+      <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+        {% if page_obj.has_next %}
+        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+        {% else %}
+        <span class="page-link">Siguiente</span>
+        {% endif %}
+      </li>
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="estado-vacio py-5 px-3 text-center text-muted">
+    <i class="fa-solid fa-clipboard-list fa-2x d-block mb-3 opacity-50" aria-hidden="true"></i>
+    <p class="fw-semibold text-dark mb-1">No hay órdenes de trabajo registradas</p>
+    <p class="small mb-0">Cuando se generen nuevas órdenes aparecerán listadas aquí.</p>
+  </div>
+  {% endif %}
+</section>
+
+{% endblock %}
+
+{% block scripts %}{% endblock %}

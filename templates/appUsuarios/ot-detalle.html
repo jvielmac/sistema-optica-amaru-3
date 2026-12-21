@@ -36,7 +36,7 @@
 </header>
 
 {# Banner de acción: Cotización Pendiente #}
-{% if object.estado == 'Cotización Pendiente' and object.cotizacion.estado == 'Enviada' %}
+{% if object.estado == 'Cotización Pendiente' and object.cotizacion.estado == 'Pago pendiente' %}
 <section class="ot-alerta ot-alerta-pago rounded-4 p-4 mb-4" aria-labelledby="titulo-cotizacion-pendiente">
   <div class="d-flex align-items-start gap-3 mb-3">
     <span class="ot-alerta-icono ot-alerta-icono-pago" aria-hidden="true">
@@ -87,8 +87,15 @@
 
     <div class="col-lg-7">
       <div class="ot-form-comprobante p-3 p-md-4 rounded-3">
-        <form action="{% url 'notificar-pago' object.pk %}" method="post">
-          <button type="submit">Ya hice el pago</button>
+        <form action="{% url 'usuarios:cotizacion-aceptar' object.cotizacion.pk %}" method="post">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-naranja">Ya hice el pago</button>
+        </form>
+      </div>
+      <div class="ot-form-comprobante p-3 p-md-4 rounded-3">
+        <form action="{% url 'usuarios:cotizacion-rechazar' object.cotizacion.pk %}" method="post">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Rechazar Cotización</button>
         </form>
       </div>
     </div>
@@ -186,6 +193,17 @@
         <i class="fa-solid fa-file-invoice-dollar acciones-home-icono me-2" aria-hidden="true"></i>
         Cotización
       </h2>
+
+      <div class="mb-3">
+        <span class="badge-estado
+          {% if cotizacion.estado == 'Pendiente' or cotizacion.estado == 'Borrador' %}estado-revision
+          {% elif cotizacion.estado == 'Enviada' %}estado-ingresada
+          {% elif cotizacion.estado == 'Pagada' or cotizacion.estado == 'Aprobada' %}estado-lista
+          {% elif cotizacion.estado == 'Rechazada' or cotizacion.estado == 'Cancelada' %}estado-rechazada
+          {% else %}estado-revision{% endif %}">
+          {{ object.cotizacion.get_estado_display|default:object.cotizacion.estado }}
+        </span>
+      </div>
 
       {% if object.cotizacion %}
       {% with cotizacion=object.cotizacion %}

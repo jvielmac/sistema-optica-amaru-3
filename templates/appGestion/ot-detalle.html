@@ -1,0 +1,171 @@
+{% extends 'gestion-base.html' %}
+{% load static crispy_forms_tags %}
+
+{% block titulo %}OT #{{ object.numero_orden }} | Óptica Amaru{% endblock %}
+
+{% block css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/usuarios-ot-detalle.css' %}">
+{% endblock %}
+
+{% block mainContent %}
+
+{# Encabezado principal #}
+<header
+  class="encabezado-pagina ot-detalle-header d-flex flex-wrap justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+  <div>
+    <nav class="migas mb-2" aria-label="Ruta de navegación">
+      <a href="{% url 'gestion:lista-ot' %}">
+        <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Volver a listado
+      </a>
+    </nav>
+    <h1 class="mb-1">Detalle de la orden de trabajo</h1>
+    <p class="text-muted mb-0 fw-medium">OT #{{ object.numero_orden }}</p>
+  </div>
+
+  <span class="badge-estado
+    {% if object.estado == 'Solicitud recibida' %}estado-ingresada
+    {% elif object.estado == 'Cotización Pendiente' %}estado-revision
+    {% elif object.estado == 'Enviado a taller' or object.estado == 'En montaje' %}estado-laboratorio
+    {% elif object.estado == 'Listo para retiro' %}estado-lista
+    {% elif object.estado == 'Lentes retirados' %}estado-entregada
+    {% elif object.estado == 'Cancelada' %}estado-rechazada
+    {% else %}estado-revision{% endif %}">
+    {{ object.estado }}
+  </span>
+</header>
+
+
+{# Banner de acción: Listo para retiro #}
+{% if object.estado == 'Listo para retiro' %}
+<section class="ot-alerta ot-alerta-retiro rounded-4 p-4 mb-4" aria-labelledby="titulo-listo-retiro">
+  <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+    <div class="d-flex align-items-start gap-3">
+      <span class="ot-alerta-icono ot-alerta-icono-retiro" aria-hidden="true">
+        <i class="fa-solid fa-circle-check"></i>
+      </span>
+      <div>
+        <h2 id="titulo-listo-retiro" class="h5 fw-bold mb-1">¡Tus lentes ya están listos!</h2>
+        <p class="mb-0 text-secondary">
+          Retíralos en la óptica. Si todo está en orden, puedes firmar presencialmente o adelantar tu firma digital para
+          ahorrar tiempo.
+        </p>
+      </div>
+    </div>
+    <a href="" class="btn btn-naranja px-4 py-2 fw-semibold flex-shrink-0">
+      <i class="fa-solid fa-pen-nib me-2" aria-hidden="true"></i>Firmar ahora
+    </a>
+  </div>
+</section>
+{% endif %}
+
+{# Secciones principales: Información + Convenio y Cotización #}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="ot-detalle-card card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column">
+      <h2 class="h5 fw-bold section-title">
+        <i class="fa-solid fa-glasses acciones-home-icono me-2" aria-hidden="true"></i>
+        Información de la orden
+      </h2>
+
+      {% crispy form_orden %}
+
+      <div class="ot-detalle-convenio p-3 p-md-4 mt-lg-auto">
+        <h3 class="h6 fw-bold mb-3 d-flex align-items-center">
+          <i class="fa-solid fa-handshake acciones-home-icono me-2" aria-hidden="true"></i>
+          Convenio
+        </h3>
+
+        {% if object.cotizacion.solicitud_convenio %}
+        {% crispy form_convenio %}
+        {% else %}
+        <dl class="mb-0">
+          <div class="d-flex justify-content-between align-items-center gap-3">
+            <dt class="text-muted fw-normal">Institución</dt>
+            <dd class="text-dark fw-semibold text-end mb-0">No asignado</dd>
+          </div>
+        </dl>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="ot-detalle-card card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between">
+        <h2 class="h5 fw-bold section-title">
+          <i class="fa-solid fa-file-invoice-dollar acciones-home-icono me-2" aria-hidden="true"></i>
+          Cotización
+        </h2>
+
+        <div class="d-flex w-auto align-items-start">
+          {% with cotizacion=object.cotizacion %}
+          {% if cotizacion.estado == 'Pago en revisión' and cotizacion.aceptada %}
+          <form action="{% url 'gestion:cotizacion-aceptar' cotizacion.pk %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-small btn-success">
+              <i class="fa-solid fa-check"></i> Aceptar pago
+            </button>
+          </form>
+          {% endif %}
+          {% if cotizacion.estado == 'Borrador' or dotizacion.estado == 'Rechazada' %}
+          <form action="{% url 'gestion:cotizacion-enviar' cotizacion.pk %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-small btn-primary ms-2">
+              <i class="fa-solid fa-paper-plane"></i> Enviar
+            </button>
+          </form>
+          {% endif %}
+          {% endwith %}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <span class="badge-estado mt-1
+          {% if cotizacion.estado == 'Pendiente' or cotizacion.estado == 'Borrador' %}estado-revision
+          {% elif cotizacion.estado == 'Enviada' %}estado-ingresada
+          {% elif cotizacion.estado == 'Pagada' or cotizacion.estado == 'Aprobada' %}estado-lista
+          {% elif cotizacion.estado == 'Rechazada' or cotizacion.estado == 'Cancelada' %}estado-rechazada
+          {% else %}estado-revision{% endif %}">
+          {{ object.cotizacion.get_estado_display|default:object.cotizacion.estado }}
+        </span>
+      </div>
+
+      {% if form_cotizacion %}
+      {% crispy form_cotizacion %}
+      {% else %}
+      <div class="estado-vacio my-auto py-5 text-center text-muted">
+        <i class="fa-solid fa-file-circle-question fa-2x d-block mb-3 opacity-50" aria-hidden="true"></i>
+        <p class="mb-0">Tu cotización aún no ha sido generada.</p>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+{# Sección: Historial de la orden #}
+<section class="ot-detalle-card card border-0 shadow-sm rounded-4 p-4 mt-4" aria-labelledby="titulo-historial">
+  <h2 id="titulo-historial" class="h5 fw-bold section-title">
+    <i class="fa-solid fa-clock-rotate-left acciones-home-icono me-2" aria-hidden="true"></i>
+    Historial de la orden
+  </h2>
+
+  <ol class="ot-timeline list-unstyled mb-0">
+    {% for evento in object.historial %}
+    <li class="ot-timeline-item {% if forloop.first %}es-actual{% endif %}">
+      <span class="ot-timeline-punto" aria-hidden="true"></span>
+      <div
+        class="ot-timeline-contenido d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-1">
+        <span class="fw-semibold text-dark">{{ evento.estado }}</span>
+        <time class="text-muted small">{{ evento.fecha }}</time>
+      </div>
+    </li>
+    {% empty %}
+    <li class="text-muted small py-2">Aún no hay movimientos registrados para esta orden.</li>
+    {% endfor %}
+  </ol>
+</section>
+
+{% endblock %}
+
+{% block scripts %}{% endblock %}
