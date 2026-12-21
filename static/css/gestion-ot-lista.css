@@ -1,0 +1,52 @@
+.ot-lista-card {
+  border: 1px solid #e9ecef !important;
+  background: #fff;
+}
+
+.ot-lista-tabla thead th {
+  background: var(--bg-light);
+  color: #6c757d;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #e9ecef;
+  white-space: nowrap;
+}
+
+.ot-lista-tabla tbody td {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  border-bottom-color: #f1f3f5;
+}
+
+.ot-lista-tabla tbody tr:hover {
+  background-color: var(--naranja-hover);
+}
+
+.ot-lista-tabla .btn-outline-naranja:hover {
+  background-color: var(--naranja);
+  color: #fff;
+  border-color: var(--naranja);
+  text-decoration: none;
+}
+
+/* Paginación acorde a la paleta naranja */
+.ot-paginacion .page-link {
+  color: #495057;
+  border-color: #dee2e6;
+}
+
+.ot-paginacion .page-link:hover {
+  background-color: var(--naranja-hover);
+  color: var(--naranja-oscuro);
+  border-color: #ffd2b3;
+}
+
+.ot-paginacion .page-item.active .page-link {
+  background-color: var(--naranja);
+  border-color: var(--naranja);
+  color: #fff;
+}

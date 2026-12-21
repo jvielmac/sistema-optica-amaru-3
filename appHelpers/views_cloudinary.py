@@ -1,6 +1,9 @@
 import requests
 from cloudinary.utils import private_download_url
 from django.http import HttpResponse
+from django.views.generic import View
+
+from appDatos import models
 
 
 def responder_documento(documento):
@@ -23,3 +26,11 @@ def responder_documento(documento):
         content_type=respuesta.headers.get('Content-Type', 'application/octet-stream'),
         headers={'Cache-Control': 'private, no-store'},
     )
+
+
+class GetDocumento(View):
+    http_method_names = ['post']
+
+    def post(self, request, pk):
+        documento = models.Documento.objects.get(pk=pk)
+        return responder_documento(documento)

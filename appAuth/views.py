@@ -2,6 +2,7 @@
 from django.http import HttpRequest, HttpResponse
 from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth.mixins import AccessMixin
+from django.urls import reverse_lazy
 
 from django.views.generic import FormView
 
@@ -15,7 +16,10 @@ class Login(LoginView):
     form_class = forms.FormLogin
 
     def get_default_redirect_url(self) -> str:
-        return '/gestion/' if self.request.user.es_gestion else '/clientes/'
+        if self.request.user.es_gestion:
+            return reverse_lazy('gestion:lista-ot')
+
+        return reverse_lazy('usuarios:home')
 
 
 class Logout(LogoutView):

@@ -20,6 +20,7 @@ from django.urls import path, include
 from django.http import HttpResponse
 
 from appAuth import views
+from appHelpers.views_cloudinary import GetDocumento
 
 urlpatterns = [
     path('gestion/admin/', admin.site.urls),
@@ -29,4 +30,6 @@ urlpatterns = [
 
     path('clientes/', include('appUsuarios.urls')),
     path('gestion/', include('appGestion.urls')),
+
+    path('cloud/documento/<int:pk>', GetDocumento.as_view(), name='get-documento'),
 ]

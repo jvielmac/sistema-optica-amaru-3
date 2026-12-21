@@ -1,0 +1,116 @@
+{% extends 'gestion-base.html' %}
+{% load static crispy_forms_tags cloudinary %}
+{% cloudinary_includes %}
+{% cloudinary_js_config %}
+
+{% block titulo %}Solicitud de servicio postventa{% endblock %}
+
+{% block mainContent %}
+<div class="encabezado-pagina mb-4">
+  <div>
+    <nav class="migas" aria-label="Ruta de navegación">
+      <a href="{% url 'gestion:opv-lista' %}"><i class="fa-solid fa-arrow-left me-1"></i> Volver al listado</a>
+    </nav>
+    <h1 class="mb-0">Orden de postventa #{{ object.numero_orden }}</h1>
+  </div>
+</div>
+
+{# Banner de acción: Listo para retiro #}
+{% if object.estado == 'Listo para retiro' %}
+<section class="ot-alerta ot-alerta-retiro rounded-4 p-4 mb-4" aria-labelledby="titulo-listo-retiro">
+  <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+    <div class="d-flex align-items-start gap-3">
+      <span class="ot-alerta-icono ot-alerta-icono-retiro" aria-hidden="true">
+        <i class="fa-solid fa-circle-check"></i>
+      </span>
+      <div>
+        <h2 id="titulo-listo-retiro" class="h5 fw-bold mb-1">¡Tus lentes ya están listos!</h2>
+        <p class="mb-0 text-secondary">
+          Retíralos en la óptica. Si todo está en orden, puedes firmar presencialmente o adelantar tu firma digital para
+          ahorrar tiempo.
+        </p>
+      </div>
+    </div>
+    <a href="" class="btn btn-naranja px-4 py-2 fw-semibold flex-shrink-0">
+      <i class="fa-solid fa-pen-nib me-2" aria-hidden="true"></i>Firmar ahora
+    </a>
+  </div>
+</section>
+{% endif %}
+
+<div class="row g-4">
+  <!-- Información del producto e imágenes -->
+  <div class="col-12">
+    <section class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 border-bottom">
+        <h2 class="h6 mb-0 fw-semibold">
+          <i class="fa-solid fa-box-open me-2 text-secondary"></i>Información del producto
+        </h2>
+      </div>
+      <div class="card-body">
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-md-4">
+            <span class="d-block text-muted small text-uppercase fw-semibold">N° de orden del producto</span>
+            <span class="fs-6 fw-medium">{{ object.producto.numero_orden }}</span>
+          </div>
+          <div class="col-sm-6 col-md-8">
+            <span class="d-block text-muted small text-uppercase fw-semibold">Cliente</span>
+            <span class="fs-6 fw-medium">{{ object.producto.cliente }}</span>
+          </div>
+        </div>
+
+        <div>
+          <span class="d-block text-muted small text-uppercase fw-semibold mb-2">Imágenes del producto</span>
+          <div class="d-flex flex-wrap gap-3">
+            {% for documento in object.imagenes_producto.all %}
+              <a
+                href="{% url 'get-documento' documento.pk %}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="galeria-item d-block rounded border overflow-hidden bg-light"
+                title="Ver imagen en tamaño completo"
+              >
+                <img
+                  src="{% url 'get-documento' documento.pk %}"
+                  alt="Imagen del producto {{ forloop.counter }}"
+                  class="w-100 h-100 object-fit-cover"
+                  loading="lazy"
+                >
+              </a>
+            {% empty %}
+              <p class="text-muted small mb-0 fst-italic">No hay imágenes adjuntas para este producto.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Formulario -->
+  <div class="col-12">
+    <section class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 border-bottom">
+        <h2 class="h6 mb-0 fw-semibold">
+          <i class="fa-solid fa-pen-to-square me-2 text-secondary"></i>Datos de la orden
+        </h2>
+      </div>
+      <div class="card-body">
+        {% crispy form %}
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+  .galeria-item {
+    width: 120px;
+    height: 120px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .galeria-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.12);
+  }
+</style>
+{% endblock %}

@@ -1,7 +1,7 @@
 from typing import Any
 
 from django.shortcuts import render, redirect, get_object_or_404
-from django.views.generic import View, DetailView, ListView
+from django.views.generic import View, DetailView, ListView, UpdateView
 
 from appAuth.views import RequerirGestionMixin
 from appDatos import models
@@ -112,3 +112,24 @@ class EditarSolicitudConvenio(RequerirGestionMixin, EditarPostBase):
 
     def get_ot_pk(self, obj):
         return obj.cotizacion.orden_trabajo.pk
+
+class EditarPostventa(RequerirGestionMixin, UpdateView):
+    http_method_names = ['get', 'post']
+    model = models.OrdenPostventa
+    form_class = forms.OrdenPostventaForm
+    template_name = 'appGestion/opv-editar.html'
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context['usuario'] = self.request.user
+        return context
+
+class ListarPostventa(RequerirGestionMixin, ListView):
+    http_method_names = ['get']
+    model = models.OrdenPostventa
+    template_name = 'appGestion/opv-lista.html'
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context['usuario'] = self.request.user
+        return context

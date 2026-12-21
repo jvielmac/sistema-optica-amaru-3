@@ -8,7 +8,7 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Div, Field, HTML, Layout
 from django.db import transaction
 
-from appDatos.models import Cotizacion, OrdenTrabajo, SolicitudConvenio
+from appDatos.models import Cotizacion, OrdenTrabajo, SolicitudConvenio, OrdenPostventa
 
 
 class OrdenTrabajoForm(forms.ModelForm):
@@ -253,3 +253,34 @@ class CotizacionForm(forms.ModelForm):
         if valor is not None and valor < 0:
             raise forms.ValidationError("El monto cubierto no puede ser negativo.")
         return valor
+
+
+class OrdenPostventaForm(forms.ModelForm):
+    class Meta:
+        model = OrdenPostventa
+        exclude = ['producto', 'cliente', 'imagenes_producto']
+
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_method = "post"
+        self.helper.form_class = "ot-detalle-form mb-4"
+        self.helper.layout = Layout(
+            'estado',
+            'motivo',
+            'descripcion_desperfecto',
+            'accion_realizada',
+            'laboratorio',
+            StrictButton(
+                '<i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Guardar cotización',
+                type="submit",
+                name="guardar_orden",
+                css_class="btn-naranja btn-sm px-3 fw-semibold",
+            ),
+        )
+        self.fields['estado'].choices = [
+            item for item in self.fields['estado'].choices
+            if item[0] != ''
+        ]
+

@@ -16,4 +16,8 @@ urlpatterns = [
     path('cotizacion/<int:pk>/editar', EditarCotizacion.as_view(), name='cotizacion-editar'),
     path('orden-trabajo/<int:pk>/editar', EditarOrdenTrabajo.as_view(), name='ot-editar'),
     path('solicitud-convenio/<int:pk>/editar', EditarSolicitudConvenio.as_view(), name='solicitud-convenio-editar'),
+
+    path('orden-postventa/<int:pk>', EditarPostventa.as_view(), name='opv-detalle'),
+    path('orden-postventa/', ListarPostventa.as_view(), name='opv-lista'),
+
 ]
