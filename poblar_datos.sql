@@ -58,9 +58,11 @@ INSERT INTO "appDatos_documento" (id, archivo, fecha_documento) VALUES
 (9, 'documentos/evidencia_posventa_2.jpg', NOW() - INTERVAL '2 days');
 
 INSERT INTO "appDatos_imagencatalogo" (id, archivo) VALUES
-(1, 'catalogo/armazon_optico_demo.jpg'),
-(2, 'catalogo/armazon_seguridad_demo.jpg'),
-(3, 'catalogo/armazon_sol_demo.jpg');
+(1, 'catalogo/opticos_1.jpg'),
+(2, 'catalogo/optico2_2.jpg'),
+(3, 'catalogo/opticos_3.jpg'),
+(16, 'catalogo/seguridad_3.jpg'),
+(31, 'catalogo/sol_3.jpg');
 
 -- ============================================================================
 -- 5. CATÁLOGO DE ARMAZONES (15 Ópticos, 15 De seguridad, 10 De sol = 40 total)
@@ -201,9 +203,9 @@ INSERT INTO "appDatos_ordenpostventa" (
     id, numero_orden, estado, cliente_id, producto_id, motivo,
     descripcion_desperfecto, accion_realizada, laboratorio, entrega_id
 ) VALUES
-(1, 2001, 'Garantía aprobada',  1, 1,    'Desprendimiento de antirreflejo', 'El cristal derecho presenta manchas en la capa antirreflejo a las 2 semanas de uso.', 'Reposición de cristal derecho por garantía.', 'Lab Óptico Norte', NULL),
-(2, 2002, 'Solicitud recibida', 2, NULL, 'Bisagra suelta',                  'El brazo izquierdo se aflojó y no mantiene firmeza.',                                '',                                            NULL,               NULL),
-(3, 2003, 'Garantía rechazada', 3, NULL, 'Armazón quebrado',                'Fractura en el puente nasal del armazón.',                                           'Se informa al cliente que no cubre daño físico.', 'Taller Central', NULL);
+(1, 2001, 'Garantía aprobada',  1, 1, 'Desprendimiento de antirreflejo', 'El cristal derecho presenta manchas en la capa antirreflejo a las 2 semanas de uso.', 'Reposición de cristal derecho por garantía.', 'Lab Óptico Norte', NULL),
+(2, 2002, 'Solicitud recibida', 2, 1, 'Bisagra suelta',                  'El brazo izquierdo se aflojó y no mantiene firmeza.',                                '',                                            NULL,               NULL),
+(3, 2003, 'Garantía rechazada', 3, 2, 'Armazón quebrado',                'Fractura en el puente nasal del armazón.',                                           'Se informa al cliente que no cubre daño físico.', 'Taller Central', NULL);
 
 -- Imágenes asociadas a las posventas
 INSERT INTO "appDatos_ordenpostventa_imagenes_producto" (ordenpostventa_id, documento_id) VALUES

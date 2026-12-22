@@ -41,8 +41,7 @@ CLOUDINARY_API_SECRET=<...>
 python manage.py migrate
 ```
 
-Luego puedes ejecutar la aplicación con `python manage.py runserver` y acceder a ella en `localhost:8000/usuarios/` o
-`localhost:8000/gestion/`.
+Luego puedes ejecutar la aplicación con `python manage.py runserver` y acceder a ella en `localhost:8000/`.
 
 
 ## Importación de datos iniciales
