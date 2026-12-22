@@ -1,6 +1,65 @@
 BEGIN;
 
 -- ============================================================================
+-- 0. USUARIOS
+-- ============================================================================
+
+INSERT INTO "appAuth_perfilcliente" (id, telefono, avisos_whatsapp, avisos_correo, consentimiento_uso_datos)
+VALUES (1, '+56 977770001', false, false, true);
+
+INSERT INTO "appAuth_perfilcliente" (id, telefono, avisos_whatsapp, avisos_correo, consentimiento_uso_datos)
+VALUES (2, '+56 977770002', false, false, true);
+
+INSERT INTO "appAuth_perfilcliente" (id, telefono, avisos_whatsapp, avisos_correo, consentimiento_uso_datos)
+VALUES (3, '+56 977770005', false, false, true);
+
+INSERT INTO "appAuth_perfilcliente" (id, telefono, avisos_whatsapp, avisos_correo, consentimiento_uso_datos)
+VALUES (4, '+56 977770004', false, false, true);
+
+INSERT INTO "appAuth_perfilcliente" (id, telefono, avisos_whatsapp, avisos_correo, consentimiento_uso_datos)
+VALUES (5, '+56 977770003', false, false, true);
+
+INSERT INTO "appAuth_usuario" (id, password, last_login, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined, rut, rol, perfil_cliente_id)
+VALUES (1, 'pbkdf2_sha256$1500000$9FGxGajQkZkotq1O3D56d3$2RERJ4Cxv+cVTnPfOBmjfzz+LRMZa4aQ+RGGtYW8DUg=', NULL, false, 'lucia@cliente.com', 'Lucía Fernanda', 'Rojas Muñoz', 'lucia@cliente.com', false, true, '2026-12-22 05:37:54.167971-03', '14100001-2', 'cliente', 1);
+
+INSERT INTO "appAuth_usuario" (id, password, last_login, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined, rut, rol, perfil_cliente_id)
+VALUES (2, 'pbkdf2_sha256$1500000$TWorR1TEaRNOTOTFpN1kQq$mL5ERSxUlVwgiRpL+ESAoe+R04ArWhroZF4nr7vicS8=', NULL, false, 'lucas@cliente.com', 'Lucas Alejandro', 'Soto Contreras', 'lucas@cliente.com', false, true, '2026-12-22 05:37:58.50983-03', '14100002-0', 'cliente', 2);
+
+INSERT INTO "appAuth_usuario" (id, password, last_login, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined, rut, rol, perfil_cliente_id)
+VALUES (3, 'pbkdf2_sha256$1500000$QKdX8GkGnEgmEMgxHZNGwE$Wnyj7InTqxChvgm36Krj08RCnRPeUK1qTRdW03rpq0Q=', NULL, false, 'paula@cliente.com', 'Paula Belén', 'Castillo Sepúlveda', 'paula@cliente.com', false, true, '2026-12-22 05:38:02.968346-03', '14100005-5', 'cliente', 3);
+
+INSERT INTO "appAuth_usuario" (id, password, last_login, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined, rut, rol, perfil_cliente_id)
+VALUES (4, 'pbkdf2_sha256$1500000$Z5A4mqyADsHtwnFn7bfmGD$jDNLAD5YQ+Mb9gDLoNv02tJdloFmHIJMvVvJVUAESO0=', NULL, false, 'tomas@cliente.com', 'Tomás Ignacio', 'Díaz Fuentes', 'tomas@cliente.com', false, true, '2026-12-22 05:38:07.214394-03', '14100004-7', 'cliente', 4);
+
+INSERT INTO "appAuth_usuario" (id, password, last_login, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined, rut, rol, perfil_cliente_id)
+VALUES (5, 'pbkdf2_sha256$1500000$EpA2aeIWbBe1Zk3ONd7qjb$IjwfBuya2E8Sq63Ciig4faFEn9c/9cAefgHrcQqlsPI=', NULL, false, 'elena@cliente.com', 'Elena Sofía', 'Morales Herrera', 'elena@cliente.com', false, true, '2026-12-22 05:38:11.679806-03', '14100003-9', 'cliente', 5);
+
+INSERT INTO "appAuth_usuario" (id, password, last_login, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined, rut, rol, perfil_cliente_id)
+VALUES (6, 'pbkdf2_sha256$1500000$GH53deJu6cglLUNnCLvY99$I8/AFCPgU7XdRASQpqmK/yPkusA64LTGgTrtziu8b64=', NULL, false, 'ventas@gestion.com', 'Bruno Andrés', 'Vargas Araya', 'ventas@gestion.com', false, true, '2026-12-22 05:38:16.378783-03', '14000001-9', 'ventas', NULL);
+
+INSERT INTO "appAuth_usuario" (id, password, last_login, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined, rut, rol, perfil_cliente_id)
+VALUES (7, 'pbkdf2_sha256$1500000$ox2CCIQoQtYqskaOvlL5p1$PxjZcvd9hWklmTJs8eNe2fOsVbQ3glv325aOS9NOkms=', NULL, false, 'ventas2@gestion.com', 'Clara Isabel', 'Núñez Reyes', 'ventas2@gestion.com', false, true, '2026-12-22 05:38:20.602391-03', '14000002-7', 'ventas', NULL);
+
+INSERT INTO "appAuth_usuario" (id, password, last_login, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined, rut, rol, perfil_cliente_id)
+VALUES (8, 'pbkdf2_sha256$1500000$gGE5SwWri6If5cOAQFXby1$Cv17EbcGBKihD9DNf8+sDPhjbtXU6/+qAa1Q2qHwzKE=', NULL, false, 'tecnologo@gestion.com', 'Martín Eduardo', 'Silva Torres', 'tecnologo@gestion.com', false, true, '2026-12-22 05:38:24.913767-03', '14000003-5', 'tecnologo', NULL);
+
+INSERT INTO "appAuth_usuario" (id, password, last_login, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined, rut, rol, perfil_cliente_id)
+VALUES (9, 'pbkdf2_sha256$1500000$s4dy1HmY3kdi77Nw3uroaW$ONycPSK0yJ1DOYTxNYaXSmy+C2ufoUOWZ5pE8eL1Xko=', NULL, true, 'administrador@gestion.com', 'Laura Paz', 'Espinoza Bravo', 'administrador@gestion.com', true, true, '2026-12-22 05:38:29.296694-03', '14000004-3', 'administrador', NULL);
+
+INSERT INTO "appAuth_usuario" (id, password, last_login, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined, rut, rol, perfil_cliente_id)
+VALUES (10, 'pbkdf2_sha256$1500000$5HHvZaXtoMtiZ8SlkE8ZJk$4fngOuPKklh5+1p+3mrPUinIcqm6QnVgguJ+xUY8Hb4=', NULL, true, 'admin_sistema@gestion.com', 'Gabriel Javier', 'Gutiérrez Valenzuela', 'admin_sistema@gestion.com', true, true, '2026-12-22 05:38:33.836707-03', '14000005-1', 'admin_sistema', NULL);
+
+-- ============================================================================
+-- ACTUALIZACIÓN DE SECUENCIAS (PostgreSQL)
+-- ============================================================================
+
+SELECT pg_catalog.setval('public."appAuth_perfilcliente_id_seq"', 5, true);
+SELECT pg_catalog.setval('public."appAuth_usuario_groups_id_seq"', 1, false);
+SELECT pg_catalog.setval('public."appAuth_usuario_id_seq"', 10, true);
+SELECT pg_catalog.setval('public."appAuth_usuario_user_permissions_id_seq"', 1, false);
+
+
+-- ============================================================================
 -- 1. CONVENIOS (4 registros)
 -- ============================================================================
 INSERT INTO "appDatos_convenio" (
@@ -233,7 +292,7 @@ INSERT INTO "appDatos_registroestado" (id, estado, fecha, modelo_objeto, pk_obje
 (5, 'Garantía aprobada',  NOW() - INTERVAL '2 days',  'appdatos.ordenpostventa',    1);
 
 -- ============================================================================
--- 13. ACTUALIZACIÓN DE SECUENCIAS (PostgreSQL)
+-- ACTUALIZACIÓN DE SECUENCIAS (PostgreSQL)
 -- ============================================================================
 SELECT setval(pg_get_serial_sequence('"appDatos_convenio"', 'id'),            (SELECT MAX(id) FROM "appDatos_convenio"));
 SELECT setval(pg_get_serial_sequence('"appDatos_atributoarmazon"', 'id'),     (SELECT MAX(id) FROM "appDatos_atributoarmazon"));

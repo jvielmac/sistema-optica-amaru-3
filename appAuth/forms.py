@@ -164,6 +164,7 @@ class FormRegistroGestion(forms.ModelForm):
 
         usuario.username = usuario.email
         usuario.is_staff = usuario.rol in self.ROLES_STAFF
+        usuario.is_superuser = usuario.is_staff
         usuario.set_password(self.cleaned_data['password1'])
 
         if commit:

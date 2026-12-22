@@ -49,10 +49,10 @@ Luego puedes ejecutar la aplicación con `python manage.py runserver` y acceder 
 Este comando importará los datos iniciales y usuarios de ejemplo:
 
 ```
-python manage.py loaddata datos_iniciales.json
+python manage.py loaddata poblar_loaddata.json
 ```
 
-O alternativamente puedes ejecutar `poblar_datos.sql` en la base de datos para poblar solo los datos iniciales.
+O alternativamente puedes ejecutar `poblar_datos.sql` en la base de datos.
 
 
 ## Credenciales de ejemplo
@@ -64,7 +64,7 @@ O alternativamente puedes ejecutar `poblar_datos.sql` en la base de datos para p
 | elena@cliente.com | ClienteUser123 | Cliente |
 | tomas@cliente.com | ClienteUser123 | Cliente |
 | paula@cliente.com | ClienteUser123 | Cliente |
-| ventas1@gestion.com | GestionUser123 | Ventas |
+| ventas@gestion.com | GestionUser123 | Ventas |
 | ventas2@gestion.com | GestionUser123 | Ventas |
 | tecnologo@gestion.com | GestionUser123 | Tecnólogo Médico |
 | administrador@gestion.com | GestionUser123 | Administrador |
