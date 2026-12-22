@@ -285,7 +285,7 @@ class OrdenPostventaForm(forms.ModelForm):
             'accion_realizada',
             'laboratorio',
             StrictButton(
-                '<i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Guardar cotización',
+                '<i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Guardar Orden',
                 type="submit",
                 name="guardar_orden",
                 css_class="btn-naranja btn-sm px-3 fw-semibold",
