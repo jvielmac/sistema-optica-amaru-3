@@ -34,7 +34,7 @@
           <th scope="col" class="ps-4">N° Orden</th>
           <th scope="col">Estado orden</th>
           <th scope="col">Cotización</th>
-          <th scope="col" class="text-end">Total</th>
+          <th scope="col" class="text-end">Cliente</th>
           <th scope="col" class="text-end pe-4">Acciones</th>
         </tr>
       </thead>
@@ -74,11 +74,7 @@
           </td>
 
           <td class="text-end fw-semibold text-dark">
-            {% if ot.cotizacion %}
-              ${{ ot.cotizacion.total }}
-            {% else %}
-              <span class="text-muted fw-normal">—</span>
-            {% endif %}
+              {{ ot.cliente.nombre_apellido }}
           </td>
 
           <td class="text-end pe-4">

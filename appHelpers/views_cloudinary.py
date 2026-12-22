@@ -29,8 +29,8 @@ def responder_documento(documento):
 
 
 class GetDocumento(View):
-    http_method_names = ['post']
+    http_method_names = ['get']
 
-    def post(self, request, pk):
+    def get(self, request, pk):
         documento = models.Documento.objects.get(pk=pk)
         return responder_documento(documento)

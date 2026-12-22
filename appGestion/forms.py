@@ -45,6 +45,10 @@ class OrdenTrabajoForm(forms.ModelForm):
                 """
                 <dl class="ot-detalle-list mb-3">
                   <div class="ot-detalle-fila d-flex justify-content-between gap-3 py-3">
+                    <dt class="text-muted fw-normal">Cliente</dt>
+                    <dd class="text-dark fw-semibold text-end mb-0">{{ object.cliente.nombre_apellido }}</dd>
+                  </div>
+                  <div class="ot-detalle-fila d-flex justify-content-between gap-3 py-3">
                     <dt class="text-muted fw-normal">Tipo de cristal</dt>
                     <dd class="text-dark fw-semibold text-end mb-0">{{ object.get_tipo_cristal_display }}</dd>
                   </div>
@@ -52,6 +56,14 @@ class OrdenTrabajoForm(forms.ModelForm):
                     <dt class="text-muted fw-normal">Propósito de los lentes</dt>
                     <dd class="text-dark fw-semibold text-end mb-0">{{ object.proposito_lentes|default:"No especificado" }}</dd>
                   </div>
+                  {% if object.receta %}
+                  <div class="ot-detalle-fila d-flex justify-content-between gap-3 py-3">
+                    <dt class="text-muted fw-normal">Receta</dt>
+                     <dd class="text-dark fw-semibold text-end mb-0">
+                        <a href="{% url 'get-documento' object.receta.pk %}">Ver receta</a>
+                     </dd>
+                    </div>
+                  {% endif %}
                 </dl>
                 """
             ),
