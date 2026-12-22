@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Óptica Amaru{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin-custom.css' %}">
+{% endblock %}
+
+{% block dark-mode-vars %}{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'gestion:lista-ot' %}" style="display:flex; align-items:center; gap:0.5rem;">
+    {# Opcional: agrega tu logo aquí #}
+    {# <img src="{% static 'img/logo.png' %}" alt="Óptica Amaru" height="28"> #}
+    <span>Óptica<span class="text-primary">Amaru</span></span>
+  </a>
+</div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}

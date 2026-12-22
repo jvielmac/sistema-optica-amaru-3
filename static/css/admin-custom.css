@@ -1,0 +1,48 @@
+html[data-theme="dark"],
+html[data-theme="ligth"],
+:root {
+  --primary: #e05500;          /* Barras de módulos, breadcrumbs y botones */
+  --secondary: #f8f9fa;        /* Cabecera superior */
+  --accent: #fff0e6;           /* Texto destacado en cabecera */
+  --header-bg: #fe6000;
+  --header-color: #ffffff;
+  --link-fg: #e05500;
+  --link-hover-color: #fe6000;
+  --button-bg: #fe6000;
+  --button-hover-bg: #e05500;
+  --default-button-bg: #e05500;
+  --default-button-hover-bg: #c44a00;
+  --selected-row: #fff0e6;
+  --breadcrumbs-bg: #fe6000;
+  --breadcrumbs-fg: #f8f9fa;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+.theme-toggle {
+  display: none;
+}
+
+#header {
+  background-color: var(--secondary);
+  box-shadow: 0px 2px 0.8rem #333;
+  margin-bottom: 1rem;
+}
+
+#branding a, #user-tools  {
+  color: black !important;
+}
+
+#user-tools a, #user-tools button {
+  color: var(--primary) !important;
+}
+
+.section, #site-name {
+  font-weight: bold;
+}
+
+.text-primary {
+  color: var(--primary);
+}

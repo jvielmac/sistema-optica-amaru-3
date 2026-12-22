@@ -90,6 +90,10 @@ class AtributoArmazon(models.Model):
     def __repr__(self):
         return f"{self._meta.label}.{self.tipo}({self.__str__()})"
 
+    class Meta:
+        verbose_name = 'Atributo de armazón'
+        verbose_name_plural = 'Atributos de armazón'
+
 
 class Documento(models.Model):
     archivo = CloudinaryField(
@@ -121,6 +125,10 @@ class ImagenCatalogo(models.Model):
 
     def __repr__(self):
         return f"{self._meta.label}({self.__str__()})"
+
+    class Meta:
+        verbose_name = 'Imagen de catálogo'
+        verbose_name_plural = 'Imágenes de catálogo'
 
 
 class CatalogoArmazones(models.Model):
@@ -155,6 +163,10 @@ class CatalogoArmazones(models.Model):
     def certificaciones(self):
         return self.atributos.filter(tipo=AtributoArmazon.Tipo.CERTIFICACION)
 
+    class Meta:
+        verbose_name = 'Armazón'
+        verbose_name_plural = 'Armazones'
+
 
 class TratamientoCristal(models.Model):
     nombre_tratamiento = models.CharField(max_length=80)
@@ -165,6 +177,10 @@ class TratamientoCristal(models.Model):
 
     def __repr__(self):
         return f"{self._meta.label}({self.__str__()})"
+
+    class Meta:
+        verbose_name = 'Tratamiento de cristal'
+        verbose_name_plural = 'Tratamientos de cristal'
 
 
 class RegistroEstado(models.Model):

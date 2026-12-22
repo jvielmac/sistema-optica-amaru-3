@@ -1,6 +1,5 @@
 {% extends 'base.html' %}
 {% load static %}
-{% load static %}
 
 {% block css %}
 <link rel="stylesheet" href="{% static 'css/home-base.css' %}">
@@ -67,6 +66,14 @@
           <span>Ordenes de Postventa</span>
         </a>
       </li>
+      {% if user.is_superuser %}
+      <li class="nav-item">
+        <a href="{% url 'admin:index' %}" class="nav-link d-flex">
+          <i class="fa-solid fa-glasses mt-1"></i>
+          <span>Catálogo</span>
+        </a>
+      </li>
+      {% endif %}
     </ul>
   </nav>
 

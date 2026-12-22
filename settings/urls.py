@@ -22,6 +22,11 @@ from django.http import HttpResponse
 from appAuth import views
 from appHelpers.views_cloudinary import GetDocumento
 
+admin.site.site_header = "Administración | Óptica Amaru"
+admin.site.site_title = "Óptica Amaru"
+admin.site.index_title = "Panel de gestión"
+
+
 urlpatterns = [
     path('gestion/admin/', admin.site.urls),
     path('', views.Login.as_view(), name='login'),
